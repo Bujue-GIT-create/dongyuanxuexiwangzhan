@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#4f46e5">
+<title>英语四六级 · 选择版本</title>
+<style>
+:root{
+  --primary:#4f46e5;--primary-light:#6366f1;--accent:#f59e0b;
+  --bg:#f6f7fb;--card:#ffffff;--text:#1f2437;--text-light:#6b7280;
+  --border:#e6e8f0;--soft:#eef2ff;--shadow:0 8px 28px -14px rgba(79,70,229,.35);
+}
+html[data-theme="dark"]{
+  --primary:#7c83ff;--primary-light:#9aa0ff;--accent:#fbbf24;
+  --bg:#0f1117;--card:#171a23;--text:#e8eaf2;--text-light:#9aa2b8;
+  --border:#272b38;--soft:#1e2130;--shadow:0 8px 28px -14px rgba(0,0,0,.7);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--text);min-height:100vh;line-height:1.7;
+  background-image:radial-gradient(48% 38% at 12% 4%,rgba(79,70,229,.10),transparent 70%),
+                   radial-gradient(42% 34% at 90% 12%,rgba(245,158,11,.10),transparent 70%),
+                   radial-gradient(52% 42% at 52% 100%,rgba(16,185,129,.09),transparent 72%);
+  background-attachment:fixed;transition:background .25s,color .25s}
+.wrap{max-width:880px;margin:0 auto;padding:40px 20px 60px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.brand{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;color:var(--primary)}
+.brand .ico{width:34px;height:34px;border-radius:10px;background:var(--primary);color:#fff;
+  display:grid;place-items:center;font-size:18px}
+.theme-btn{border:1px solid var(--border);background:var(--card);color:var(--text);
+  border-radius:999px;padding:8px 14px;font-size:13px;cursor:pointer;min-height:40px}
+.theme-btn:hover{border-color:var(--primary)}
+h1{font-size:30px;letter-spacing:.04em;margin:26px 0 8px}
+.sub{color:var(--text-light);font-size:14px;margin-bottom:30px}
+.notice{background:var(--soft);border:1px solid var(--border);border-radius:14px;
+  padding:14px 18px;font-size:13.5px;color:var(--text-light);margin-bottom:24px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}h1{font-size:24px}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;
+  padding:24px;box-shadow:var(--shadow);cursor:pointer;text-decoration:none;color:inherit;
+  display:flex;flex-direction:column;gap:12px;transition:transform .18s,border-color .18s,box-shadow .18s;
+  position:relative}
+.card:hover{transform:translateY(-4px);border-color:var(--primary);box-shadow:0 18px 40px -18px rgba(79,70,229,.5)}
+.card .big{font-size:40px;line-height:1}
+.card h2{font-size:20px;display:flex;align-items:center;gap:10px}
+.card .badge{font-size:11px;background:var(--primary);color:#fff;border-radius:999px;padding:3px 10px;font-weight:500}
+.card p{font-size:13.5px;color:var(--text-light);flex:1}
+.card ul{padding-left:18px;font-size:13px;color:var(--text-light);line-height:2}
+.card .go{display:inline-flex;align-items:center;justify-content:center;background:var(--primary);
+  color:#fff;border-radius:10px;padding:11px 16px;font-size:14px;font-weight:600;margin-top:6px}
+.card.pc .go{background:var(--primary)}
+.card.mb .go{background:var(--accent)}
+.back{display:inline-block;margin-top:32px;color:var(--text-light);font-size:13px;text-decoration:none}
+.back:hover{color:var(--primary)}
+.warn{margin-top:14px;font-size:12.5px;color:var(--text-light);text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><span class="ico">📚</span><span>英语四六级备考平台</span></div>
+    <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">🌙 夜间</button>
+  </div>
+
+  <h1>选择适合你的版本</h1>
+  <p class="sub">这个站点有两个版本。选错版本可能看不到完整效果——花 3 秒选一下，学习更顺畅。</p>
+
+  <div class="notice" id="deviceTip">🔍 正在检测你的设备……</div>
+
+  <div class="grid">
+    <a class="card pc" href="电脑版.html">
+      <div class="big">💻</div>
+      <h2>电脑版 <span class="badge" id="pcBadge" style="display:none">当前设备推荐</span></h2>
+      <p>完整功能：水平评估、学习计划、背单词、真题模考、模拟考试、词库游戏，配套水彩动效。</p>
+      <ul>
+        <li>适合屏幕 ≥ 900px 的电脑 / 平板横屏</li>
+        <li>需联网加载同目录 css / js 资源</li>
+        <li>答题、听力、图表体验最佳</li>
+      </ul>
+      <span class="go">进入电脑版 →</span>
+    </a>
+
+    <a class="card mb" href="手机版.html">
+      <div class="big">📱</div>
+      <h2>手机版 <span class="badge" id="mbBadge" style="display:none">当前设备推荐</span></h2>
+      <p>单文件完整版：所有资源内嵌，离线可用，触屏操作优化，随时随背。</p>
+      <ul>
+        <li>适合手机 / 小屏设备</li>
+        <li>单文件，不依赖外部资源</li>
+        <li>竖屏布局，点击区更大</li>
+      </ul>
+      <span class="go">进入手机版 →</span>
+    </a>
+  </div>
+
+  <div class="warn">两个版本的学习数据分别独立保存，互不通用。</div>
+  <a class="back" href="../index.html">← 返回学习总站</a>
+  <div style="text-align:center;margin-top:30px;font-size:12.5px;color:var(--text-light);letter-spacing:.08em">开发者：不觉</div>
+</div>
+
+<script>
+/* 主题：与英语站一致（cet_theme / data-theme） */
+(function(){
+  var t='light';
+  try{t=localStorage.getItem('cet_theme')||'light';}catch(e){}
+  document.documentElement.setAttribute('data-theme',t);
+  var b=document.getElementById('themeBtn');
+  if(b) b.textContent=t==='dark'?'☀️ 日间':'🌙 夜间';
+})();
+function toggleTheme(){
+  var cur=document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light';
+  var next=cur==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',next);
+  try{localStorage.setItem('cet_theme',next);}catch(e){}
+  document.getElementById('themeBtn').textContent=next==='dark'?'☀️ 日间':'🌙 夜间';
+}
+/* 设备检测推荐 */
+(function(){
+  var ua=navigator.userAgent||'';
+  var isMobile=/Android|iPhone|iPad|iPod|Mobile|Windows Phone/i.test(ua)
+    || (window.innerWidth&&window.innerWidth<900);
+  var tip=document.getElementById('deviceTip');
+  if(isMobile){
+    document.getElementById('mbBadge').style.display='';
+    tip.textContent='📱 检测到你正在用手机 / 小屏设备，推荐进入【手机版】——电脑版在小屏上可能显示不全。';
+  }else{
+    document.getElementById('pcBadge').style.display='';
+    tip.textContent='💻 检测到你正在用电脑，推荐进入【电脑版】——功能完整、答题体验最佳。';
+  }
+})();
+</script>
+</body>
+</html>
