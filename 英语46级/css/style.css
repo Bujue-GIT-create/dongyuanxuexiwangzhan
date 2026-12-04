@@ -2563,3 +2563,59 @@ html[data-theme="dark"] .wq-input { background: rgba(255, 255, 255, .08); }
 
 /* 翻卡复习改为页内展示后与上方控件的间距 */
 #wordReviewBox { margin-top: 4px; }
+
+/* BEGIN cet-dark-v3 */
+/* ===== 英语四六级 · 暗黑深查 v3（电脑版/手机版通用） ===== */
+html[data-theme="dark"] .btn-outline,
+html[data-theme="dark"] .question-card,
+html[data-theme="dark"] .game-area,
+html[data-theme="dark"] .score-panel{background:var(--card,#171a23)!important;color:var(--text,#e8eaf2)!important;border-color:var(--border,#272b38)!important}
+html[data-theme="dark"] .quiz-option:hover,
+html[data-theme="dark"] .quiz-option.selected,
+html[data-theme="dark"] .section-title,
+html[data-theme="dark"] .option-item.option-selected-ex,
+html[data-theme="dark"] .blank-select,
+html[data-theme="dark"] .score-table th,
+html[data-theme="dark"] .exam-stage-chip.active{background:#1b1f33!important;color:var(--text,#e8eaf2)!important;border-color:#2f3550!important}
+html[data-theme="dark"] .paper-anchor:hover{background:#252a45!important;color:var(--text,#e8eaf2)!important}
+html[data-theme="dark"] .tag-success,
+html[data-theme="dark"] .option-item.correct,
+html[data-theme="dark"] .game-result.correct,
+html[data-theme="dark"] .model-box,
+html[data-theme="dark"] .blank-select.blank-correct,
+html[data-theme="dark"] .match-select.ok,
+html[data-theme="dark"] .total-score.pass,
+html[data-theme="dark"] .all-right,
+html[data-theme="dark"] .exam-stage-chip.done{background:#14291f!important;color:var(--success,#34d399)!important;border-color:#2c6b56!important}
+html[data-theme="dark"] .tag-danger,
+html[data-theme="dark"] .option-item.wrong,
+html[data-theme="dark"] .game-result.wrong,
+html[data-theme="dark"] .blank-select.blank-wrong,
+html[data-theme="dark"] .match-select.no,
+html[data-theme="dark"] .total-score.fail{background:#2c1718!important;color:var(--danger,#f87171)!important;border-color:#7d3b37!important}
+html[data-theme="dark"] .word-bank,
+html[data-theme="dark"] .score-subtotal td{background:#16222c!important;color:var(--text,#e8eaf2)!important;border-color:#2f4861!important}
+html[data-theme="dark"] .wrong-tag{background:#2a2418!important;color:var(--accent,#fbbf24)!important;border-color:#5a4a28!important}
+/* 文字提亮 */
+html[data-theme="dark"] .tag-success,
+html[data-theme="dark"] .game-result.correct,
+html[data-theme="dark"] .plan-phase.phase-3 h3,
+html[data-theme="dark"] .model-head,
+html[data-theme="dark"] .blank-select.blank-correct,
+html[data-theme="dark"] .total-score.pass,
+html[data-theme="dark"] .all-right{color:var(--success,#34d399)!important}
+html[data-theme="dark"] .tag-danger,
+html[data-theme="dark"] .game-result.wrong,
+html[data-theme="dark"] .blank-select.blank-wrong,
+html[data-theme="dark"] .total-score.fail{color:var(--danger,#f87171)!important}
+html[data-theme="dark"] .plan-phase.phase-2 h3,
+html[data-theme="dark"] .stem-zh-tag,
+html[data-theme="dark"] .wrong-tag{color:var(--accent,#fbbf24)!important}
+html[data-theme="dark"] .word-bank-title{color:var(--primary-light,#9aa0ff)!important}
+/* 内联浅底补漏 */
+html[data-theme="dark"] [style*="background:#f0f9ff" i],
+html[data-theme="dark"] [style*="background:#eef2ff" i],
+html[data-theme="dark"] [style*="background:#ecfdf5" i],
+html[data-theme="dark"] [style*="background:#d1fae5" i],
+html[data-theme="dark"] [style*="background:white" i]{background:var(--card,#171a23)!important;color:var(--text,#e8eaf2)!important}
+/* END cet-dark-v3 */

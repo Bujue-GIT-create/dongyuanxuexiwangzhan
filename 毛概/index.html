@@ -564,6 +564,109 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb{background:var(--bd2);border-r
   display:grid;place-items:center;transition:transform .15s,border-color .15s}
 #wbThemeBtn:hover{transform:scale(1.08);border-color:var(--ac,#5eb9a6)}
 </style>
+
+<style id="wb-theme-dark-mg-v2">
+/* ===== 毛概站金色/米色系 · 暗黑模式补丁 v2 ===== */
+/* Hero 大卡片：米色渐变 → 深色 */
+html[data-theme="dark"] .hero{
+  background:linear-gradient(120deg,#1e2229,#1b1e26 62%,#221f1a)!important;
+  border-color:#2e3340!important
+}
+html[data-theme="dark"] .hero .kicker{border-color:#3d8f7f!important;color:#5eb9a6!important}
+html[data-theme="dark"] .hero .kicker:before{background:#d0ad5e!important}
+html[data-theme="dark"] .hero h1{color:#e8ecf4!important}
+html[data-theme="dark"] .hero .bk{color:#b0b6c8!important}
+html[data-theme="dark"] .hero-art .book{background:#232936!important;border-color:#2e3340!important}
+/* 课本目录 / 骨架 / 知识卡：米白 → 深色 */
+html[data-theme="dark"] .toc{background:#1e2229!important;border-color:#2e3340!important}
+html[data-theme="dark"] .toc .sec{color:#5eb9a6!important}
+html[data-theme="dark"] .skel{background:#1e2229!important;border-left-color:#d0ad5e!important}
+html[data-theme="dark"] .kp{background:#1e2229!important}
+html[data-theme="dark"] .kp .ask{color:#d9a558!important}
+html[data-theme="dark"] .kp .one{background:#1c3632!important;color:#5eb9a6!important}
+/* 章节卡头部编号/计数 */
+html[data-theme="dark"] .chap .hd .no{background:#332c1b!important;color:#d0ad5e!important}
+html[data-theme="dark"] .chap .hd .cnt{color:#d9a558!important;background:#332b1c!important}
+html[data-theme="dark"] .card h2{color:#e8ecf4!important}
+html[data-theme="dark"] .card h3{color:#5eb9a6!important}
+/* 提示条 / 次要按钮 */
+html[data-theme="dark"] .hint{background:#332b1c!important;border-color:#5a4a28!important;color:#d9a558!important}
+html[data-theme="dark"] .hint.am{background:#332b1c!important;border-color:#5a4a28!important;color:#d9a558!important}
+html[data-theme="dark"] .btn.sub{background:#232936!important;color:#b0b6c8!important}
+html[data-theme="dark"] .btn.sub:hover{background:#2b3140!important}
+html[data-theme="dark"] .tag.multi{background:#2b2440!important;color:#b9a5e8!important}
+html[data-theme="dark"] .opt:hover{background:#232936!important}
+/* 期末冲刺刷：进度条/入口屏/圆点 */
+html[data-theme="dark"] .rush-prog{background:#2b3140!important}
+html[data-theme="dark"] .enter-screen{
+  background:radial-gradient(ellipse at 50% 40%,#1e2229 0%,#191d24 55%,#14161c 100%)!important
+}
+html[data-theme="dark"] .enter-screen:before{background:radial-gradient(ellipse at 50% 45%,rgba(94,185,166,.14),transparent 70%)!important}
+html[data-theme="dark"] .es-badge{background:#232936!important;border-color:#2e3340!important}
+html[data-theme="dark"] .rp{background:rgba(94,185,166,.5)!important}
+/* 语录条 / 进度环 / 跳转按钮 */
+html[data-theme="dark"] .quote-strip{background:linear-gradient(100deg,#1e2229,#232936)!important;border-color:#2e3340!important;border-left-color:#d0ad5e!important}
+html[data-theme="dark"] .quote-strip .qs-next{background:#232936!important;color:#d0ad5e!important;border-color:#3d8f7f!important}
+html[data-theme="dark"] .quote-strip .qs-next:hover{background:#3d8f7f!important;color:#fff!important}
+html[data-theme="dark"] .ring{background:#1e2229!important;border-color:#2e3340!important}
+html[data-theme="dark"] .stats .s{border-color:#2e3340!important}
+/* 导航金色标签 */
+html[data-theme="dark"] nav button.rush{background:#332c1b!important;border-color:#5a4a28!important;color:#d0ad5e!important}
+/* 通用米白硬编码补漏 */
+html[data-theme="dark"] [style*="background:#fffdf9" i]{background:#1e2229!important}
+html[data-theme="dark"] [style*="background-color:#fffdf9" i]{background:#1e2229!important}
+</style>
+
+
+<style id="wb-theme-dark-mg-es">
+/* 毛概进入屏 · 暗黑补丁（覆盖 es-frame 展陈卡） */
+html[data-theme="dark"] .es-frame{background:rgba(30,34,41,.92)!important;border-color:#3d8f7f!important;box-shadow:0 24px 70px -34px rgba(0,0,0,.7)!important}
+html[data-theme="dark"] .es-frame:before{border-color:#3d8f7f!important}
+html[data-theme="dark"] .es-frame:after{border-color:rgba(208,173,94,.28)!important}
+html[data-theme="dark"] .es-portrait:before{filter:brightness(.8)}
+html[data-theme="dark"] .es-portrait:after{background:radial-gradient(circle at 50% 38%,#232936,#1a1e26)!important;border-color:#3d8f7f!important}
+html[data-theme="dark"] .es-kicker{background:#232936!important;border-color:#3d8f7f!important;color:#5eb9a6!important}
+html[data-theme="dark"] .es-inner h1{color:#e8ecf4!important}
+html[data-theme="dark"] .es-sub{color:#b0b6c8!important}
+html[data-theme="dark"] .es-btn{background:#3d8f7f!important;color:#fff!important}
+html[data-theme="dark"] .es-badge{background:#232936!important;color:#d0ad5e!important;border-color:#3d8f7f!important}
+</style>
+
+<style id="wb-theme-dark-mg-v3">
+/* ===== 毛概站 · 暗黑深查 v3：补齐 v2 漏掉的浅底/深字 ===== */
+html[data-theme="dark"] .rail-prog{background:conic-gradient(from -90deg,var(--ac) 0 var(--p,0%),#2b3140 var(--p,0%) 100%)!important}
+html[data-theme="dark"] .rail-prog:before,
+html[data-theme="dark"] .db-gauge:before{background:#1e2229!important;border-color:#2e3340!important}
+html[data-theme="dark"] .quote-strip .qs-tag{border-color:#5a4a28!important}
+html[data-theme="dark"] nav button.on:after{background:var(--gold,#d0ad5e)!important}
+html[data-theme="dark"] .es-embers i{background:#d0ad5e!important}
+html[data-theme="dark"] .bkflip .bk-back,
+html[data-theme="dark"] .db-card{background:linear-gradient(160deg,#1e2229,#191d24)!important;border-color:#2e3340!important}
+html[data-theme="dark"] .db-bars i.miss,
+html[data-theme="dark"] .db-heat i{background:#2b3140!important}
+html[data-theme="dark"] .db-heat i.l1{background:#5a4a28!important}
+html[data-theme="dark"] .db-gauge{background:conic-gradient(var(--ac) var(--p,0%),#2b3140 0)!important}
+html[data-theme="dark"] .es-portrait .halo{background:radial-gradient(ellipse at 50% 45%,rgba(94,185,166,.12),transparent 72%)!important}
+html[data-theme="dark"] [style*="background:#f0e8dc" i],
+html[data-theme="dark"] [style*="background:#e7d3ae" i]{background:#2b3140!important}
+/* 深字提亮 */
+html[data-theme="dark"] .kp .t,
+html[data-theme="dark"] .rv .bd b,
+html[data-theme="dark"] .term-pop h3,
+html[data-theme="dark"] .term-card .nm{color:var(--tx,#e6e8f0)!important}
+html[data-theme="dark"] .tag.card-t,
+html[data-theme="dark"] .es-eyebrow,
+html[data-theme="dark"] .es-overline,
+html[data-theme="dark"] .quote-strip .qs-tag,
+html[data-theme="dark"] .wrong-tag{color:var(--am,#d9a558)!important}
+html[data-theme="dark"] .opt.right,
+html[data-theme="dark"] .feedback.ok{color:var(--ok,#4bbd92)!important}
+html[data-theme="dark"] .opt.wrong,
+html[data-theme="dark"] .feedback.bad,
+html[data-theme="dark"] .section-title,
+html[data-theme="dark"] .rail-prog .pv,
+html[data-theme="dark"] .quote-strip .qs-txt{color:var(--rd,#e07168)!important}
+</style>
 </head>
 <body>
 <div class="enter-screen" id="enterScreen" role="dialog" aria-label="进入学习页面">
