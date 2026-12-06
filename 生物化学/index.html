@@ -688,6 +688,7 @@ html[data-theme="dark"] [style*="background:#fff" i]{background:var(--card2,#232
 
 <nav id="nav">
   <button data-tab="home" class="on">总览<small>进度与今日待办</small></button>
+  <button data-tab="rush">期末冲刺刷<small>名解+简答 · 选完自动判</small></button>
   <button data-tab="q1">① 问骨架<small>三问地图</small></button>
   <button data-tab="q2">② 填血肉<small>章节知识点</small></button>
   <button data-tab="q4">③ 闭卷考<small>主动回忆</small></button>
@@ -4598,7 +4599,8 @@ function renderMemory(){ return renderQ3() + renderQ6(); }
 
 function render(){
   var html = "";
-  if (tab === "home") html = renderHome();
+  if (tab === "rush") html = renderRush();
+  else if (tab === "home") html = renderHome();
   else if (tab === "q1") html = renderQ1();
   else if (tab === "q2") html = renderQ2();
   else if (tab === "q4") html = renderQ4();
@@ -5530,6 +5532,209 @@ body.wb-sprint .chap.wb-star{border-left:3px solid #d96a2b}
     if(bs[n-1]){ e.preventDefault(); bs[n-1].click(); }
   });
 })();
+</script>
+
+<style id="bio-rush-v1-style">
+.rush-prog{margin-top:10px;height:6px;border-radius:6px;background:var(--bd2,#dfe8e4);overflow:hidden}
+.rush-prog i{display:block;height:100%;border-radius:6px;background:var(--ac,#2f8f7d);transition:width .25s}
+html[data-theme="dark"] .rush-prog{background:#25463e}
+</style>
+<style id="rush-card-v1">
+.qhead{display:flex;gap:8px;align-items:center;margin-bottom:9px;font-size:12px;color:var(--mu);flex-wrap:wrap}
+.tag.card-t{background:var(--am-soft);color:#a8722c}
+.chname{font-weight:600;color:var(--tx2)}
+.num{margin-left:auto}
+.stem{font-size:15px;margin-bottom:11px;line-height:1.75}
+.bkflip{overflow:visible;background:transparent;border:0;padding:0;box-shadow:none;perspective:1400px;margin:12px 0}
+.bkflip:before{display:none}
+.bkflip .bk-in{display:grid;transform-style:preserve-3d;transition:transform .72s cubic-bezier(.2,.85,.2,1)}
+.bkflip.flipped .bk-in{transform:rotateY(180deg)}
+.bkflip .bk-face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px 18px;box-shadow:var(--sh,0 4px 18px rgba(0,0,0,.08));cursor:pointer}
+.bkflip .bk-back{transform:rotateY(180deg);background:linear-gradient(155deg,#fffdf9,#faf3e9);border-color:#e7d9bd}
+.bkflip .bk-front{position:relative}
+.bkflip .bk-front:after{content:"翻面看答案 ⟳";position:absolute;right:16px;bottom:14px;font-size:11.5px;color:var(--gold,#c98a3c);letter-spacing:.04em}
+.bkflip .bk-ans{margin-top:10px;font-size:14px;line-height:1.85;color:var(--tx2)}
+.bkflip .bk-ans ol{margin:0;padding-left:20px}
+.bkflip .bk-ans li{margin-bottom:5px}
+.bkflip .bk-face .act{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.bkflip .bk-face .btn.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.bkflip .bk-turn{border:0;background:none;color:var(--ac);font-size:13px;cursor:pointer;padding:0}
+html[data-theme="dark"] .bkflip .bk-back{background:linear-gradient(160deg,#1e2229,#191d24)!important;border-color:#2e3340!important}
+@media (prefers-reduced-motion:reduce){.bkflip .bk-in{transition:none}}
+</style>
+<script id="bio-rush-v1">
+/* ===== 生物化学 · 期末冲刺刷（来源：生化.docx；5 名解 + 5 简答 + 2 论述 + 18 填空选择；整块删除即回滚） ===== */
+var RUSH_BANK = {
+  terms: [
+    {n:"增色效应", a:"变性导致双链DNA解链成单链结构，单链DNA的紫外吸收比双链DNA高，所以变性导致DNA的紫外吸收增强，这一现象称为增色效应"},
+    {n:"米氏常数（Km）", a:"酶促反应速率达到最大反应速率一半时的底物浓度。"},
+    {n:"糖异生", a:"是指用非糖物质合成葡萄糖的过程，可以合成葡萄糖的非糖物质包括氨基酸、乳酸、甘油和丙酸等。糖异生主要在肝、肾和小肠进行。"},
+    {n:"脂肪动员", a:"是指白色脂肪细胞中的甘油三酯被水解成脂肪酸和甘油。"},
+    {n:"氨基酸等电点", a:"在某一PH值下，一种氨基酸所带的负电荷总量和正电荷总量相等，净电荷是零。该PH值称为该氨基酸的等电点。"}
+  ],
+  qas: [
+    {q:"核酸退火的影响因素", a:"①核酸长度。②核酸序列复杂程度。③核酸变性程度。④核酸浓度。⑤核酸溶液离子强度。⑥退火温度。⑦退火速度。"},
+    {q:"酶促反应的影响因素", a:"酶浓度，底物浓度，温度，PH，抑制剂，激活剂。"},
+    {q:"甘油三酯合成部位和意义", a:"①肝细胞：合成意义是转化，将其他营养物质转化为甘油三酯。②脂肪细胞：合成意义是储存，必要时再动员，供给其他组织细胞。③小肠上皮细胞：合成意义是吸收，即协助吸收食物脂质消化产物。"},
+    {q:"血浆脂蛋白按照密度梯度离心法的分类和功能", a:"分为四类：①乳糜微粒：运输从食物中摄取的外源性甘油三酯和胆固醇。②极低密度脂蛋白：将肝细胞合成的内源性甘油三酯和胆固醇向肝外组织运输。③低密度脂蛋白：将肝细胞合成的胆固醇向肝外组织运输。④高密度脂蛋白：功能是从肝外组织向肝内运输胆固醇。"},
+    {q:"脂肪酸氧化过程", a:"①脂肪酸先活化成酯酰辅酶A。②再通过肉碱穿梭进入线粒体。③脂肪酸β氧化降解生成乙酰辅酶A。④关键酶是肉碱棕榈酰转移酶Ⅰ。"},
+    {q:"三羧酸循环的特点", a:"①三羧酸循环与氧化磷酸化偶联：循环有4步脱氢反应，其中一步脱氢生成FADH₂⁺，三次生成NADH。虽然不直接消耗氧，但属于有氧氧化途径，只能在有氧条件下进行。\n②三羧酸循环不可逆：柠檬酸合成酶、异柠檬酸脱氢酶和α-酮戊二酸脱氢酶复合体催化的反应都不可逆，所以整个三羧酸循环不可逆。\n③三羧酸循环中间产物回补：在物质代谢中，三羧酸循环中间产物可以被分流，机体可以通过回补途径进行补充。\n④二氧化碳生成：每进行一次氧化一个乙酰基，生成两个二氧化碳，但二氧化碳的碳来自草酰乙酸的两个羧基而不是乙酰基；乙酰基进入循环后掺入重新生成的草酰乙酸，其碳原子至少要经过三次循环才会完全氧化成二氧化碳。"},
+    {q:"糖酵解的过程和关键酶", a:"①葡萄糖磷酸化生成6-磷酸葡萄糖。②6-磷酸葡萄糖醛酮异构生成6-磷酸果糖。③6-磷酸果糖磷酸化生成1,6-二磷酸果糖。④1,6-二磷酸果糖醇醛裂解生成2分子磷酸丙糖（3-磷酸甘油醛和磷酸二羟丙酮）。⑤磷酸二羟丙酮醛酮异构生成3-磷酸甘油醛。⑥3-磷酸甘油醛氧化和磷酸化生成1,3-二磷酸甘油酸。⑦底物水平磷酸化生成ATP和3-磷酸甘油酸。⑧3-磷酸甘油酸变位生成2-磷酸甘油酸。⑨2-磷酸甘油酸脱水生成磷酸烯醇式丙酮酸。⑩底物水平磷酸化生成ATP和丙酮酸。⑪三个关键酶：己糖激酶，磷酸果糖激酶1，丙酮酸激酶。"}
+  ],
+  points: [
+    {q:"蛋白质的结构单位是____。", ans:"α-氨基酸", why:"蛋白质的结构单位是α-氨基酸。", dis:["核苷酸","肽键","脂肪酸"]},
+    {q:"以肽键为中心的6个原子构成一个____。", ans:"肽单位", why:"以肽键为中心的6个原子（-Cα-CO—NH—Cα—）构成一个肽单位。", dis:["肽平面","α-螺旋","β-折叠"]},
+    {q:"肽键具有部分双键性质，因此____。", ans:"不能自由旋转", why:"肽键具有部分双键性质，不能自由旋转。", dis:["可以自由旋转","呈三叶草形","由氢键维持"]},
+    {q:"肽单位的六个原子共面，该平面称为____。", ans:"肽平面", why:"肽单位的六个原子共面，该平面称为肽平面。", dis:["肽单位","α-螺旋","β-折叠"]},
+    {q:"稳定蛋白质一级结构的主要作用力是____。", ans:"肽键", why:"肽键是连接氨基酸残基的主要共价键，是稳定蛋白质一级结构的主要作用力。", dis:["氢键","碱基堆积力","离子键"]},
+    {q:"蛋白质局部肽段主链通过旋转肽平面形成的右手螺旋结构称为____。", ans:"α-螺旋", why:"α螺旋是蛋白质局部肽段主链通过旋转肽平面形成的右手螺旋结构；直径0.5nm，螺距0.54nm，氢键取向与螺旋轴接近平行，侧链位于螺旋表面。", dis:["β-折叠","肽单位","三叶草形"]},
+    {q:"蛋白质局部肽段主链旋转肽平面形成的锯齿状结构称为____。", ans:"β-折叠", why:"β折叠指蛋白质局部肽段主链通过旋转肽平面（≠肽链旋转）至特定二面角而形成的锯齿状结构。", dis:["α-螺旋","肽平面","同工酶"]},
+    {q:"双缩脲反应不能鉴别____。", ans:"氨基酸", why:"双缩脲反应只能用来鉴别蛋白质，含有两个及以上肽键的肽链；不能鉴别氨基酸。", dis:["蛋白质","含两个及以上肽键的肽链","酶"]},
+    {q:"蛋白质变性时不破坏____。", ans:"肽键", why:"蛋白质变性不破坏肽键。", dis:["氢键","疏水作用","空间结构"]},
+    {q:"核酸的结构单位是____。", ans:"核苷酸", why:"核苷酸是核酸的结构单位。", dis:["α-氨基酸","肽键","脂肪酸"]},
+    {q:"连接DNA一级结构的化学键是____。", ans:"3',5'-磷酸二酯键", why:"连接DNA一级结构的化学键是3',5'-磷酸二酯键。", dis:["肽键","氢键","离子键"]},
+    {q:"DNA右手双螺旋结构指____。", ans:"反向互补双链DNA", why:"DNA右手双螺旋结构：反向互补双链DNA。", dis:["三叶草形","单链DNA","肽平面"]},
+    {q:"鸟嘌呤（G）与胞嘧啶（C）之间由几个氢键配对？", ans:"三个氢键", why:"碱基配对原则：腺嘌呤(A)通过两个氢键与胸腺嘧啶(T)配对，鸟嘌呤(G)通过三个氢键与胞嘧啶(C)配对。", dis:["两个氢键","一个氢键","四个氢键"]},
+    {q:"维持DNA双螺旋结构的最主要作用力是____。", ans:"碱基堆积力（疏水作用）", why:"维持DNA双螺旋结构的作用力：离子键，氢键，碱基堆积力（最主要作用力＝疏水作用）。", dis:["离子键","氢键","肽键"]},
+    {q:"tRNA二级结构呈____。", ans:"三叶草形", why:"tRNA二级结构特点：呈三叶草形。", dis:["右手螺旋","锯齿状","肽平面"]},
+    {q:"核酸变性的本质是____。", ans:"双链DNA碱基对氢键断裂，局部解离", why:"核酸变性的本质：双链DNA碱基对氢键发生断裂，致使其局部解离。", dis:["肽键断裂","磷酸二酯键断裂","形成三叶草形"]},
+    {q:"酶活性中心内的必需基团分为____。", ans:"结合基团和催化基团", why:"活性中心内的必需基团分为两类：结合基团，催化基团。", dis:["α-螺旋和β-折叠","氢键和离子键","核苷酸和氨基酸"]},
+    {q:"同工酶的特点是____。", ans:"催化相同化学反应，但组成、结构、理化性质等有差异", why:"同工酶：能催化相同化学反应的一组酶；其组成、结构、理化性质、免疫学性质、酶动力学和活性调节等各有差异，辅助因子也可以不同。", dis:["催化不同化学反应且结构相同","只存在于肝细胞","不能与底物结合"]}
+  ]
+};
+var RUSH_KEY = "wb-bio-rush-v1";
+var RUSH_POOL = ["核苷酸","肽键","α-螺旋","β-折叠","双缩脲反应","氢键","碱基堆积力","三叶草形","磷酸二酯键","结合基团","催化基团","同工酶","增色效应","米氏常数","糖异生","脂肪动员","等电点","右手螺旋"];
+function rushLoad(){ try{ return JSON.parse(localStorage.getItem(RUSH_KEY)||"{}")||{}; }catch(e){ return {}; } }
+function rushSave(o){ try{ localStorage.setItem(RUSH_KEY,JSON.stringify(o)); }catch(e){} }
+function rushState(){
+  var o=rushLoad();
+  if(!o.sub) o.sub={}; if(!o.sel) o.sel={}; if(!o.cards) o.cards={}; if(!o.open) o.open={};
+  return o;
+}
+function rushShort(s,n){ s=String(s||""); return s.length>n ? s.slice(0,n)+"…" : s; }
+function rushSort(a,b){ return (a.length-b.length)||a.localeCompare(b,'zh'); }
+function rushChoices(){
+  var T=RUSH_BANK.terms, out=[];
+  T.forEach(function(t,i){
+    var d=[];
+    for(var k=1; d.length<3 && k<=T.length; k++){ var x=T[(i+k)%T.length].n; if(x!==t.n && d.indexOf(x)<0) d.push(x); }
+    var opts=[t.n].concat(d).sort(rushSort);
+    out.push({id:"rq"+i,type:"单选题",q:"「"+rushShort(t.a,46)+"」描述的是哪一个概念？",opts:opts,ans:t.n,why:t.n+"："+t.a,ch:"名词解释"});
+  });
+  RUSH_BANK.points.forEach(function(p,i){
+    var d=(p.dis||[]).filter(function(x,i,a){ return x && x!==p.ans && a.indexOf(x)===i; }).slice(0,3);
+    for(var step=1; d.length<3 && step<=RUSH_POOL.length; step++){ var x=RUSH_POOL[(i+step)%RUSH_POOL.length]; if(x!==p.ans && d.indexOf(x)<0) d.push(x); }
+    var opts=[p.ans].concat(d).sort(rushSort);
+    out.push({id:"rp"+i,type:"单选题",q:p.q,opts:opts,ans:p.ans,why:p.why,ch:"填空选择"});
+  });
+  return out;
+}
+function rushCardList(){
+  var out=[];
+  RUSH_BANK.terms.forEach(function(t,i){ out.push({id:"rt"+i,ch:"名词解释",q:t.n,a:t.a,kind:"名词解释"}); });
+  RUSH_BANK.qas.forEach(function(x,i){ var k=i<5?"简答题":"论述题"; out.push({id:"rs"+i,ch:k,q:x.q,a:x.a,kind:k==="简答题"?"简答背诵":"论述背诵"}); });
+  RUSH_BANK.points.forEach(function(p,i){ out.push({id:"rp"+i,ch:"填空选择",q:p.q,a:p.ans+"　｜　"+p.why,kind:"填空速记"}); });
+  return out;
+}
+function rushAnsList(s){
+  var parts=String(s||"").split(/\n+/).filter(function(x){return x.trim();});
+  if(parts.length===1){
+    var seg=parts[0].split(/(?=[①②③④⑤⑥⑦⑧⑨⑩⑪⑫])/).filter(function(x){return x.trim();});
+    if(seg.length>1) parts=seg;
+  }
+  return parts.map(function(x){return '<li>'+WB.esc(x.replace(/^[①②③④⑤⑥⑦⑧⑨⑩⑪⑫]\s*/,''))+'</li>';}).join('');
+}
+function rushBindCards(){
+  var boxes=document.querySelectorAll('#app .bkflip[data-card]');
+  Array.prototype.forEach.call(boxes,function(box){
+    if(box.__rushBound) return; box.__rushBound=1;
+    var id=box.getAttribute('data-card');
+    var k=box.querySelector('.bk-known'), u=box.querySelector('.bk-unknown'), turn=box.querySelector('.bk-turn');
+    function flip(){ box.classList.toggle('flipped'); }
+    function mark(known){
+      var ST=rushState(); ST.cards[id]={seen:true,known:!!known}; rushSave(ST);
+      if(k) k.classList.toggle('on',!!known);
+      if(u) u.classList.toggle('on',!known);
+      WB.toast(known?"已标记：记住了":"已标记：没记住");
+    }
+    box.addEventListener('click',function(e){ if(e.target.closest('button')) return; flip(); });
+    if(turn) turn.onclick=function(e){ e.stopPropagation(); flip(); };
+    if(k) k.onclick=function(e){ e.stopPropagation(); mark(true); };
+    if(u) u.onclick=function(e){ e.stopPropagation(); mark(false); };
+    var sv=rushState().cards[id];
+    if(sv && (sv.seen || sv===1)){
+      box.classList.add('flipped');
+      if(k) k.classList.toggle('on',sv.known!==false);
+      if(u) u.classList.toggle('on',sv.known===false);
+    }
+  });
+}
+function renderRush(){
+  var ST=rushState(), qs=rushChoices(), cs=rushCardList();
+  var ch=(document.getElementById("rushCh")||{}).value||"";
+  var ty=(document.getElementById("rushTy")||{}).value||"";
+  var h=[];
+  h.push('<div class="card"><h2>期末冲刺刷 · 完整题库</h2>');
+  h.push('<div class="muted">本站期末题库集中练习：全部 <b>'+qs.length+'</b> 道选择题 + <b>'+cs.length+'</b> 张名解 / 简答 / 论述 / 填空背诵卡。按范围筛选题目一次性全部铺开，选完自动出答案与解析，不用一道一道点提交。错题自动进「④ 隔天复」，做题进度只存本机。</div>');
+  h.push('<div class="row" style="margin-top:12px">');
+  h.push('<select id="rushCh"><option value="">全部范围</option>'+['名词解释','简答题','论述题','填空选择'].map(function(x){return '<option value="'+x+'"'+(ch===x?' selected':'')+'>'+x+'</option>';}).join('')+'</select>');
+  h.push('<select id="rushTy"><option value="">全部题型</option><option value="q"'+(ty==='q'?' selected':'')+'>单选题</option><option value="card"'+(ty==='card'?' selected':'')+'>背诵卡</option></select>');
+  var done=Object.keys(ST.sub).length, right=Object.keys(ST.sub).filter(function(k){return ST.sub[k];}).length;
+  h.push('<button class="btn sub sm" onclick="rushReset()">清空答题进度</button>');
+  h.push('<span class="mini">已判 '+done+' / '+qs.length+'　答对 '+right+'　正确率 '+(done?Math.round(right/done*100)+"%":"—")+'　已背 '+Object.keys(ST.cards).length+' / '+cs.length+'</span></div>');
+  h.push('<div class="rush-prog"><i style="width:'+(qs.length?Math.round(done/qs.length*100):0)+'%"></i></div></div>');
+
+  if(ty!=="card"){
+    var shown=qs.filter(function(x){ return !ch||x.ch===ch; });
+    h.push('<div class="section-title">单选题（'+shown.length+'）</div>');
+    shown.forEach(function(q){
+      var judged=Object.prototype.hasOwnProperty.call(ST.sub,q.id), ok=ST.sub[q.id], sel=ST.sel[q.id];
+      h.push('<div class="q-item"><div class="row"><span class="tag kc">'+q.ch+'</span><span class="chip">'+q.type+'</span>'+(judged?'<span class="chip">'+(ok?'✓ 正确':'✗ 已错')+'</span>':'')+'</div>');
+      h.push('<div style="margin-top:6px">'+WB.esc(q.q)+'</div>');
+      h.push('<div style="margin-top:8px">');
+      q.opts.forEach(function(o){
+        var cls=(judged&&o===q.ans)?' ok':((judged&&o===sel)?' no':'');
+        h.push('<button class="btn sub opt'+cls+'" style="display:block;width:100%;text-align:left;margin:4px 0" onclick="rushAnswer(\''+q.id+'\',this)" data-opt="'+WB.esc(o)+'">'+WB.esc(o)+'</button>');
+      });
+      h.push('</div>');
+      if(judged) h.push('<div class="why wb-ans"><b>答案：</b>'+WB.esc(q.ans)+'<br><span style="white-space:pre-wrap">'+WB.esc(q.why)+'</span></div>');
+      h.push('</div>');
+    });
+  }
+  if(ty!=="q"){
+    var cards=cs.filter(function(x){ return !ch||x.ch===ch; });
+    h.push('<div class="section-title">简答 / 论述背诵卡（'+cards.length+'）</div>');
+    cards.forEach(function(c,i){
+      var head='<div class="qhead"><span class="tag card-t">'+WB.esc(c.kind)+'</span><span class="chname">简答 / 论述背诵卡</span><span class="num">第 '+(i+1)+' 张</span></div>';
+      h.push('<div class="bkcard bkflip" data-card="'+c.id+'"><div class="bk-in">');
+      h.push('<div class="bk-face bk-front">'+head+'<div class="stem">'+WB.esc(c.q)+'</div></div>');
+      h.push('<div class="bk-face bk-back">'+head+'<div class="bk-ans"><ol>'+rushAnsList(c.a)+'</ol></div><div class="act"><button type="button" class="btn gho sm bk-known">记住了</button><button type="button" class="btn gho sm bk-unknown">没记住</button><button type="button" class="bk-turn">↩ 返回题目</button></div></div>');
+      h.push('</div></div>');
+    });
+  }
+  setTimeout(rushBindCards,0);
+  return h.join("");
+}
+function rushAnswer(id,btn){
+  var ST=rushState(), q=rushChoices().filter(function(x){return x.id===id;})[0];
+  if(!q || Object.prototype.hasOwnProperty.call(ST.sub,id)) return;
+  var opt=btn.getAttribute("data-opt"), ok=(opt===q.ans);
+  ST.sub[id]=ok; ST.sel[id]=opt; rushSave(ST);
+  if(!ok){
+    S.quiz.attempts++; S.quiz.wrong.unshift({qid:id,date:today()});
+    addSrs({type:"rush",ref:id,label:"冲刺错题："+q.ans,text:q.ans+"："+q.why});
+  } else { S.quiz.attempts++; S.quiz.right++; }
+  persist(); render(); WB.toast(ok?"答对了":"答错了，已进隔天复");
+}
+function rushCard(id){ var ST=rushState(); if(ST.open[id]) delete ST.open[id]; else ST.open[id]=1; rushSave(ST); render(); }
+function rushDone(id){ var ST=rushState(); if(ST.cards[id]) delete ST.cards[id]; else ST.cards[id]=1; rushSave(ST); render(); }
+function rushReset(){
+  if(!confirm("确定清空期末冲刺刷的答题与背诵进度？错题复习队列不受影响。")) return;
+  rushSave({sub:{},sel:{},cards:{},open:{}}); render(); WB.toast("已清空");
+}
+document.addEventListener("change",function(e){
+  if(e.target && (e.target.id==="rushCh" || e.target.id==="rushTy")) render();
+});
 </script>
 
 <script id="wb-theme-js-v1">

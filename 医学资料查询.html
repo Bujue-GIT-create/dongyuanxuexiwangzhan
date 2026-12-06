@@ -308,17 +308,7 @@ footer b{color:var(--tx2)}
   .rv{opacity:1;transform:none}
 }
 </style>
-<script id="med3d-loader">
-(function(){
-  var files={threeSrc:'med3d/three.min.js',skinSrc:'med3d/skin.json',layersBin:'med3d/layers.gz.b64'};
-  window.__MED3D_READY__=false;
-  function fill(id,txt){ var el=document.getElementById(id); if(el) el.textContent=txt; }
-  var jobs=Object.keys(files).map(function(id){
-    return fetch(files[id]).then(function(r){return r.text()}).then(function(t){fill(id,t);}).catch(function(){});
-  });
-  Promise.all(jobs).then(function(){ window.__MED3D_READY__=true; });
-})();
-</script>
+<script>window.__MED3D_READY__=false;</script>
 </head>
 <body>
 
@@ -391,6 +381,7 @@ footer b{color:var(--tx2)}
       <div class="m3d-loading" id="loading3d">正在载入写实人体模型…</div>
       <div class="m3d-labels" id="labels3d"></div>
       <div class="m3d-merlist" id="merlist3d">
+        <div class="m3d-foldhead"><span>经络 / 解剖</span><button type="button" id="m3dFoldL" aria-expanded="true">收起</button></div>
         <div class="m3d-tabs">
           <button data-tab="mer" class="on">经络循行</button>
           <button data-tab="anat">分层解剖</button>
@@ -433,6 +424,7 @@ footer b{color:var(--tx2)}
         </div>
       </div>
       <div class="m3d-views" id="views3d">
+        <button type="button" class="m3d-foldview" id="m3dFoldR" aria-expanded="true">收起</button>
         <button data-v="upper" class="on">上半身</button>
         <button data-v="full">全身</button>
         <button data-v="front">正面</button>
@@ -1844,6 +1836,15 @@ document.addEventListener('keydown', function(e){
 {"v":1,"mn":[-0.33324564494525616,1.5747070314375833e-9,-0.14599499279835643],"span":[0.6664783258802737,1.7194311603057861,0.29196799148279073],"off":{"p":0,"n":5787020,"i16":8680532,"i32":13815716},"parts":[{"k":"aorta","n":"主动脉","e":"Aorta","s":"vessels","g":"Cardiovascular","c":"#c0392b","p":[0,1120],"i":[0,4560],"b":16},{"k":"chest_muscles_l","n":"胸大肌（左）","e":"Chest (Pectoral) Muscle (L)","s":"muscles","g":"Musculoskeletal","c":"#b5463d","p":[1120,2700],"i":[4560,5820],"b":16},{"k":"chest_muscles_r","n":"胸大肌（右）","e":"Chest (Pectoral) Muscle (R)","s":"muscles","g":"Musculoskeletal","c":"#b5463d","p":[3820,2717],"i":[10380,5856],"b":16},{"k":"foot_muscles_l","n":"足肌（左）","e":"Foot Muscles (L)","s":"muscles","g":"Musculoskeletal","c":"#b5463d","p":[6537,10060],"i":[16236,18264],"b":16},{"k":"hand_muscles_l","n":"手肌（左）","e":"Hand Muscles (L)","s":"muscles","g":"Musculoskeletal","c":"#b5463d","p":[16597,8385],"i":[34500,14370],"b":16},{"k":"foot_muscles_r","n":"足肌（右）","e":"Foot Muscles (R)","s":"muscles","g":"Musculoskeletal","c":"#b5463d","p":[24982,10020],"i":[48870,18132],"b":16},{"k":"hand_muscles_r","n":"手肌（右）","e":"Hand Muscles (R)","s":"muscles","g":"Musculoskeletal","c":"#b5463d","p":[35002,8388],"i":[67002,14292],"b":16},{"k":"veins_thorax","n":"胸廓静脉","e":"Veins — Chest","s":"vessels","g":"Cardiovascular","c":"#2e6db4","p":[43390,10582],"i":[81294,50190],"b":16},{"k":"lung_r","n":"肺（右）","e":"Lung (R)","s":"organs","g":"Respiratory","c":"#e8a5a0","p":[53972,8618],"i":[131484,30792],"b":16},{"k":"arteries_thorax","n":"胸廓动脉","e":"Arteries — Chest","s":"vessels","g":"Cardiovascular","c":"#c0392b","p":[62590,10331],"i":[162276,50838],"b":16},{"k":"deltoid_l","n":"三角肌（左）","e":"Deltoid (Shoulder) (L)","s":"muscles","g":"Musculoskeletal","c":"#b5463d","p":[72921,2726],"i":[213114,4806],"b":16},{"k":"deltoid_r","n":"三角肌（右）","e":"Deltoid (Shoulder) (R)","s":"muscles","g":"Musculoskeletal","c":"#b5463d","p":[75647,2685],"i":[217920,4752],"b":16},{"k":"coronary_arteries","n":"冠状动脉","e":"Coronary Arteries","s":"vessels","g":"Cardiovascular","c":"#d6452f","p":[78332,4507],"i":[222672,11712],"b":16},{"k":"arteries_pelvis","n":"盆腔动脉","e":"Arteries — Pelvis","s":"vessels","g":"Cardiovascular","c":"#c0392b","p":[82839,4500],"i":[234384,20790],"b":16},{"k":"brain","n":"脑","e":"Brain","s":"organs","g":"Neurological","c":"#e4aaa6","p":[87339,35659],"i":[255174,149826],"b":16},{"k":"arteries_head","n":"头颈动脉","e":"Arteries — Head & Neck","s":"vessels","g":"Cardiovascular","c":"#c0392b","p":[122998,18815],"i":[405000,43272],"b":16},{"k":"heart","n":"心脏","e":"Heart","s":"organs","g":"Cardiovascular","c":"#b8352c","p":[141813,11611],"i":[448272,44496],"b":16},{"k":"arteries_abdomen","n":"腹部动脉","e":"Arteries — Abdomen","s":"vessels","g":"Cardiovascular","c":"#c0392b","p":[153424,13932],"i":[492768,43782],"b":16},{"k":"liver","n":"肝","e":"Liver","s":"organs","g":"Digestive","c":"#8a4a2e","p":[167356,21712],"i":[536550,80658],"b":16},{"k":"veins_abdomen","n":"腹部静脉","e":"Veins — Abdomen","s":"vessels","g":"Cardiovascular","c":"#2e6db4","p":[189068,11572],"i":[617208,39798],"b":16},{"k":"appendix","n":"阑尾","e":"Appendix","s":"organs","g":"Digestive","c":"#c9847a","p":[200640,222],"i":[657006,1200],"b":16},{"k":"colon","n":"结肠","e":"Large Intestine (Colon)","s":"organs","g":"Digestive","c":"#c07a64","p":[200862,1255],"i":[658206,6084],"b":16},{"k":"trapezius_l","n":"斜方肌（左）","e":"Trapezius (L)","s":"muscles","g":"Musculoskeletal","c":"#b5463d","p":[202117,4741],"i":[664290,10722],"b":16},{"k":"trapezius_r","n":"斜方肌（右）","e":"Trapezius (R)","s":"muscles","g":"Musculoskeletal","c":"#b5463d","p":[206858,4774],"i":[675012,10770],"b":16},{"k":"spine_cervical","n":"颈椎","e":"Cervical Spine (Neck)","s":"skeleton","g":"Musculoskeletal","c":"#efe6d2","p":[211632,5008],"i":[685782,15546],"b":16},{"k":"sternum","n":"胸骨","e":"Sternum","s":"skeleton","g":"Musculoskeletal","c":"#efe6d2","p":[216640,1894],"i":[701328,5352],"b":16},{"k":"spinal_cord","n":"脊髓","e":"Spinal Cord","s":"nerves","g":"Neurological","c":"#f2d27a","p":[218534,248],"i":[706680,1200],"b":16},{"k":"cerebellum","n":"小脑","e":"Cerebellum","s":"organs","g":"Neurological","c":"#d99a9a","p":[218782,3576],"i":[707880,20034],"b":16},{"k":"eye_l","n":"眼球（左）","e":"Eye (L)","s":"organs","g":"Eye / Sensory","c":"#f4f1ea","p":[222358,22448],"i":[727914,73338],"b":16},{"k":"eye_r","n":"眼球（右）","e":"Eye (R)","s":"organs","g":"Eye / Sensory","c":"#f4f1ea","p":[244806,25005],"i":[801252,76416],"b":16},{"k":"gallbladder","n":"胆囊与胆管","e":"Gallbladder & Bile Ducts","s":"organs","g":"Digestive","c":"#6b8e5a","p":[269811,298],"i":[877668,1692],"b":16},{"k":"veins_arm_l","n":"左上肢静脉","e":"Veins — Left Arm","s":"vessels","g":"Cardiovascular","c":"#2e6db4","p":[270109,5482],"i":[879360,30726],"b":16},{"k":"veins_arm_r","n":"右上肢静脉","e":"Veins — Right Arm","s":"vessels","g":"Cardiovascular","c":"#2e6db4","p":[275591,5571],"i":[910086,30708],"b":16},{"k":"cranial_nerves","n":"脑神经与眼神经","e":"Cranial & Eye Nerves","s":"nerves","g":"Neurological","c":"#f2c14e","p":[281162,11298],"i":[940794,53454],"b":16},{"k":"larynx","n":"喉","e":"Larynx (Voice Box)","s":"organs","g":"Respiratory","c":"#d8b8a6","p":[292460,28618],"i":[994248,71418],"b":16},{"k":"veins_leg_r","n":"右下肢静脉","e":"Veins — Right Leg","s":"vessels","g":"Cardiovascular","c":"#2e6db4","p":[321078,10722],"i":[1065666,58083],"b":16},{"k":"arteries_leg_l","n":"左下肢动脉","e":"Arteries — Left Leg","s":"vessels","g":"Cardiovascular","c":"#c0392b","p":[331800,8062],"i":[1123749,43743],"b":16},{"k":"arteries_leg_r","n":"右下肢动脉","e":"Arteries — Right Leg","s":"vessels","g":"Cardiovascular","c":"#c0392b","p":[339862,8692],"i":[1167492,45900],"b":16},{"k":"diaphragm","n":"膈","e":"Diaphragm","s":"muscles","g":"Respiratory","c":"#b85a4a","p":[348554,4108],"i":[1213392,20556],"b":16},{"k":"small_intestine","n":"小肠","e":"Small Intestine","s":"organs","g":"Digestive","c":"#d99a88","p":[352662,1478],"i":[1233948,6744],"b":16},{"k":"foot_l","n":"足骨（左）","e":"Foot (L)","s":"skeleton","g":"Musculoskeletal","c":"#efe6d2","p":[354140,2491],"i":[1240692,10326],"b":16},{"k":"hand_l","n":"手骨（左）","e":"Hand (L)","s":"skeleton","g":"Musculoskeletal","c":"#efe6d2","p":[356631,1718],"i":[1251018,6750],"b":16},{"k":"foot_r","n":"足骨（右）","e":"Foot (R)","s":"skeleton","g":"Musculoskeletal","c":"#efe6d2","p":[358349,2632],"i":[1257768,10002],"b":16},{"k":"hand_r","n":"手骨（右）","e":"Hand (R)","s":"skeleton","g":"Musculoskeletal","c":"#efe6d2","p":[360981,1829],"i":[1267770,6414],"b":16},{"k":"arteries_arm_l","n":"左上肢动脉","e":"Arteries — Left Arm","s":"vessels","g":"Cardiovascular","c":"#c0392b","p":[362810,4545],"i":[1274184,24108],"b":16},{"k":"arteries_arm_r","n":"右上肢动脉","e":"Arteries — Right Arm","s":"vessels","g":"Cardiovascular","c":"#c0392b","p":[367355,4615],"i":[1298292,24348],"b":16},{"k":"veins_leg_l","n":"左下肢静脉","e":"Veins — Left Leg","s":"vessels","g":"Cardiovascular","c":"#2e6db4","p":[371970,9885],"i":[1322640,54012],"b":16},{"k":"spine_thoracic","n":"胸椎","e":"Thoracic Spine","s":"skeleton","g":"Musculoskeletal","c":"#efe6d2","p":[381855,14846],"i":[1376652,34998],"b":16},{"k":"esophagus","n":"食管","e":"Esophagus","s":"organs","g":"Digestive","c":"#c98a7a","p":[396701,229],"i":[1411650,1200],"b":16},{"k":"skull","n":"颅骨","e":"Skull","s":"skeleton","g":"Musculoskeletal","c":"#efe6d2","p":[396930,20080],"i":[1412850,79314],"b":16},{"k":"pelvic_floor","n":"盆底肌","e":"Pelvic Floor","s":"muscles","g":"Renal / Urinary","c":"#b5463d","p":[417010,15473],"i":[1492164,30276],"b":16},{"k":"intercostals_r","n":"肋间肌（右）","e":"Intercostal Muscles (R)","s":"muscles","g":"Respiratory","c":"#b5463d","p":[432483,87613],"i":[0,190998],"b":32},{"k":"intercostals_l","n":"肋间肌（左）","e":"Intercostal Muscles (L)","s":"muscles","g":"Respiratory","c":"#b5463d","p":[520096,87545],"i":[190998,190722],"b":32},{"k":"spine_lumbar","n":"腰椎","e":"Lumbar Spine (Lower Back)","s":"skeleton","g":"Musculoskeletal","c":"#efe6d2","p":[607641,14732],"i":[1522440,27408],"b":16},{"k":"teeth","n":"牙与牙龈","e":"Teeth & Gums","s":"skeleton","g":"Oral / ENT","c":"#fbf8ef","p":[622373,5152],"i":[1549848,28716],"b":16},{"k":"forearm_muscles_l","n":"前臂肌（左）","e":"Forearm Muscles (L)","s":"muscles","g":"Musculoskeletal","c":"#b5463d","p":[627525,17877],"i":[1578564,36612],"b":16},{"k":"forearm_muscles_r","n":"前臂肌（右）","e":"Forearm Muscles (R)","s":"muscles","g":"Musculoskeletal","c":"#b5463d","p":[645402,17864],"i":[1615176,36594],"b":16},{"k":"mandible","n":"下颌骨","e":"Jaw (Mandible)","s":"skeleton","g":"Musculoskeletal","c":"#efe6d2","p":[663266,1434],"i":[1651770,7476],"b":16},{"k":"veins_pelvis","n":"盆腔静脉","e":"Veins — Pelvis","s":"vessels","g":"Cardiovascular","c":"#2e6db4","p":[664700,10460],"i":[1659246,52140],"b":16},{"k":"lung_l","n":"肺（左）","e":"Lung (L)","s":"organs","g":"Respiratory","c":"#e8a5a0","p":[675160,5225],"i":[1711386,17400],"b":16},{"k":"neck_muscles_l","n":"颈肌（左）","e":"Neck Muscles (L)","s":"muscles","g":"Musculoskeletal","c":"#b5463d","p":[680385,10046],"i":[1728786,23556],"b":16},{"k":"pulmonary_vessels","n":"肺血管","e":"Pulmonary Vessels","s":"vessels","g":"Cardiovascular","c":"#8e4bb0","p":[690431,1905],"i":[1752342,8130],"b":16},{"k":"vena_cava_inferior","n":"下腔静脉","e":"Inferior Vena Cava","s":"vessels","g":"Cardiovascular","c":"#2e6db4","p":[692336,318],"i":[1760472,1200],"b":16},{"k":"calf_l","n":"小腿后群肌（左）","e":"Calf Muscles (L)","s":"muscles","g":"Musculoskeletal","c":"#b5463d","p":[692654,6868],"i":[1761672,14874],"b":16},{"k":"upper_arm_muscles_l","n":"上臂肌（左）","e":"Upper Arm Muscles (L)","s":"muscles","g":"Musculoskeletal","c":"#b5463d","p":[699522,2891],"i":[1776546,6456],"b":16},{"k":"calf_r","n":"小腿后群肌（右）","e":"Calf Muscles (R)","s":"muscles","g":"Musculoskeletal","c":"#b5463d","p":[702413,6846],"i":[1783002,14832],"b":16},{"k":"upper_arm_muscles_r","n":"上臂肌（右）","e":"Upper Arm Muscles (R)","s":"muscles","g":"Musculoskeletal","c":"#b5463d","p":[709259,2922],"i":[1797834,6486],"b":16},{"k":"back_muscles_r","n":"背肌（右）","e":"Back Muscles (R)","s":"muscles","g":"Musculoskeletal","c":"#b5463d","p":[712181,39569],"i":[1804320,81024],"b":16},{"k":"back_muscles_l","n":"背肌（左）","e":"Back Muscles (L)","s":"muscles","g":"Musculoskeletal","c":"#b5463d","p":[751750,39679],"i":[1885344,81612],"b":16},{"k":"adductors_l","n":"大腿内收肌（左）","e":"Inner Thigh (Adductors) (L)","s":"muscles","g":"Musculoskeletal","c":"#b5463d","p":[791429,3311],"i":[1966956,7686],"b":16},{"k":"adrenal_l","n":"肾上腺（左）","e":"Adrenal Gland (L)","s":"organs","g":"Endocrine","c":"#e0c068","p":[794740,281],"i":[1974642,1674],"b":16},{"k":"clavicle_l","n":"锁骨（左）","e":"Collarbone (L)","s":"skeleton","g":"Musculoskeletal","c":"#efe6d2","p":[795021,207],"i":[1976316,1200],"b":16},{"k":"carotid_l","n":"颈动脉（左）","e":"Carotid Artery (L)","s":"vessels","g":"Cardiovascular","c":"#c0392b","p":[795228,247],"i":[1977516,1200],"b":16},{"k":"ribs_l","n":"肋骨（左）","e":"Ribs (L)","s":"skeleton","g":"Musculoskeletal","c":"#efe6d2","p":[795475,9543],"i":[1978716,56364],"b":16},{"k":"shin_muscles_l","n":"小腿前群肌（左）","e":"Shin Muscles (L)","s":"muscles","g":"Musculoskeletal","c":"#b5463d","p":[805018,5626],"i":[2035080,10878],"b":16},{"k":"abdominal_muscles","n":"腹壁肌","e":"Abdominal Wall Muscles","s":"muscles","g":"Musculoskeletal","c":"#b5463d","p":[810644,19550],"i":[2045958,67692],"b":16},{"k":"femur_l","n":"股骨（左）","e":"Thigh Bone (Femur) (L)","s":"skeleton","g":"Musculoskeletal","c":"#efe6d2","p":[830194,369],"i":[2113650,2112],"b":16},{"k":"lower_leg_l","n":"小腿骨（左）","e":"Shin Bones (L)","s":"skeleton","g":"Musculoskeletal","c":"#efe6d2","p":[830563,338],"i":[2115762,1860],"b":16},{"k":"gluteal_l","n":"臀肌（左）","e":"Gluteal Muscles (L)","s":"muscles","g":"Musculoskeletal","c":"#b5463d","p":[830901,5321],"i":[2117622,11790],"b":16},{"k":"tongue","n":"舌","e":"Tongue","s":"organs","g":"Oral / ENT","c":"#cf7d7d","p":[836222,2191],"i":[2129412,9894],"b":16},{"k":"pelvis","n":"骨盆与骶骨","e":"Pelvis & Sacrum","s":"skeleton","g":"Musculoskeletal","c":"#efe6d2","p":[838413,1883],"i":[2139306,9654],"b":16},{"k":"humerus_l","n":"肱骨（左）","e":"Upper Arm Bone (L)","s":"skeleton","g":"Musculoskeletal","c":"#efe6d2","p":[840296,528],"i":[2148960,2538],"b":16},{"k":"iliopsoas_l","n":"髂腰肌（左）","e":"Hip Flexor (Iliopsoas) (L)","s":"muscles","g":"Musculoskeletal","c":"#b5463d","p":[840824,2018],"i":[2151498,4242],"b":16},{"k":"brainstem","n":"脑干","e":"Brainstem","s":"organs","g":"Neurological","c":"#cf8f8f","p":[842842,6611],"i":[2155740,23982],"b":16},{"k":"pharynx","n":"咽","e":"Pharynx (Throat)","s":"organs","g":"Oral / ENT","c":"#c98a7a","p":[849453,20742],"i":[2179722,97530],"b":16},{"k":"rotator_cuff_l","n":"肩袖肌群（左）","e":"Rotator Cuff (L)","s":"muscles","g":"Musculoskeletal","c":"#b5463d","p":[870195,2877],"i":[2277252,4950],"b":16},{"k":"kidney_l","n":"肾（左）","e":"Kidney (L)","s":"organs","g":"Renal / Urinary","c":"#8a3f35","p":[873072,213],"i":[2282202,1248],"b":16},{"k":"shoulder_muscles_l","n":"肩带肌（左）","e":"Shoulder Girdle Muscles (L)","s":"muscles","g":"Musculoskeletal","c":"#b5463d","p":[873285,12476],"i":[2283450,29778],"b":16},{"k":"thymus","n":"胸腺","e":"Thymus","s":"organs","g":"Immune / Lymphatic","c":"#e8c3b5","p":[885761,284],"i":[2313228,1200],"b":16},{"k":"bronchi","n":"支气管","e":"Bronchi","s":"organs","g":"Respiratory","c":"#e3b7ad","p":[886045,921],"i":[2314428,3612],"b":16},{"k":"patella_l","n":"髌骨（左）","e":"Kneecap (L)","s":"skeleton","g":"Musculoskeletal","c":"#efe6d2","p":[886966,180],"i":[2318040,930],"b":16},{"k":"forearm_l","n":"前臂骨（左）","e":"Forearm Bones (L)","s":"skeleton","g":"Musculoskeletal","c":"#efe6d2","p":[887146,287],"i":[2318970,1200],"b":16},{"k":"quadriceps_l","n":"股四头肌（左）","e":"Quadriceps (Front Thigh) (L)","s":"muscles","g":"Musculoskeletal","c":"#b5463d","p":[887433,2939],"i":[2320170,7386],"b":16},{"k":"scapula_l","n":"肩胛骨（左）","e":"Shoulder Blade (L)","s":"skeleton","g":"Musculoskeletal","c":"#efe6d2","p":[890372,3100],"i":[2327556,18546],"b":16},{"k":"hamstrings_l","n":"腘绳肌（左）","e":"Hamstrings (Back Thigh) (L)","s":"muscles","g":"Musculoskeletal","c":"#b5463d","p":[893472,1470],"i":[2346102,4248],"b":16},{"k":"salivary_glands","n":"唾液腺","e":"Salivary Glands","s":"organs","g":"Oral / ENT","c":"#e3c7a0","p":[894942,250],"i":[2350350,1200],"b":16},{"k":"ureter_l","n":"输尿管（左）","e":"Ureter (L)","s":"organs","g":"Renal / Urinary","c":"#b07a70","p":[895192,243],"i":[2351550,1200],"b":16},{"k":"hamstrings_r","n":"腘绳肌（右）","e":"Hamstrings (Back Thigh) (R)","s":"muscles","g":"Musculoskeletal","c":"#b5463d","p":[895435,1469],"i":[2352750,4248],"b":16},{"k":"pancreas","n":"胰","e":"Pancreas","s":"organs","g":"Endocrine","c":"#e2c08d","p":[896904,5368],"i":[2356998,13218],"b":16},{"k":"pituitary","n":"垂体","e":"Pituitary Gland","s":"organs","g":"Endocrine","c":"#e0a050","p":[902272,221],"i":[2370216,1200],"b":16},{"k":"adductors_r","n":"大腿内收肌（右）","e":"Inner Thigh (Adductors) (R)","s":"muscles","g":"Musculoskeletal","c":"#b5463d","p":[902493,3278],"i":[2371416,7644],"b":16},{"k":"adrenal_r","n":"肾上腺（右）","e":"Adrenal Gland (R)","s":"organs","g":"Endocrine","c":"#e0c068","p":[905771,202],"i":[2379060,1200],"b":16},{"k":"clavicle_r","n":"锁骨（右）","e":"Collarbone (R)","s":"skeleton","g":"Musculoskeletal","c":"#efe6d2","p":[905973,205],"i":[2380260,1200],"b":16},{"k":"carotid_r","n":"颈动脉（右）","e":"Carotid Artery (R)","s":"vessels","g":"Cardiovascular","c":"#c0392b","p":[906178,210],"i":[2381460,1200],"b":16},{"k":"neck_muscles_r","n":"颈肌（右）","e":"Neck Muscles (R)","s":"muscles","g":"Musculoskeletal","c":"#b5463d","p":[906388,10740],"i":[2382660,24570],"b":16},{"k":"ribs_r","n":"肋骨（右）","e":"Ribs (R)","s":"skeleton","g":"Musculoskeletal","c":"#efe6d2","p":[917128,9528],"i":[2407230,56334],"b":16},{"k":"shin_muscles_r","n":"小腿前群肌（右）","e":"Shin Muscles (R)","s":"muscles","g":"Musculoskeletal","c":"#b5463d","p":[926656,5665],"i":[2463564,10926],"b":16},{"k":"femur_r","n":"股骨（右）","e":"Thigh Bone (Femur) (R)","s":"skeleton","g":"Musculoskeletal","c":"#efe6d2","p":[932321,356],"i":[2474490,2046],"b":16},{"k":"lower_leg_r","n":"小腿骨（右）","e":"Shin Bones (R)","s":"skeleton","g":"Musculoskeletal","c":"#efe6d2","p":[932677,335],"i":[2476536,1848],"b":16},{"k":"gluteal_r","n":"臀肌（右）","e":"Gluteal Muscles (R)","s":"muscles","g":"Musculoskeletal","c":"#b5463d","p":[933012,5339],"i":[2478384,11778],"b":16},{"k":"humerus_r","n":"肱骨（右）","e":"Upper Arm Bone (R)","s":"skeleton","g":"Musculoskeletal","c":"#efe6d2","p":[938351,674],"i":[2490162,2496],"b":16},{"k":"iliopsoas_r","n":"髂腰肌（右）","e":"Hip Flexor (Iliopsoas) (R)","s":"muscles","g":"Musculoskeletal","c":"#b5463d","p":[939025,2059],"i":[2492658,4344],"b":16},{"k":"rotator_cuff_r","n":"肩袖肌群（右）","e":"Rotator Cuff (R)","s":"muscles","g":"Musculoskeletal","c":"#b5463d","p":[941084,2937],"i":[2497002,5088],"b":16},{"k":"kidney_r","n":"肾（右）","e":"Kidney (R)","s":"organs","g":"Renal / Urinary","c":"#8a3f35","p":[944021,205],"i":[2502090,1200],"b":16},{"k":"shoulder_muscles_r","n":"肩带肌（右）","e":"Shoulder Girdle Muscles (R)","s":"muscles","g":"Musculoskeletal","c":"#b5463d","p":[944226,12361],"i":[2503290,29430],"b":16},{"k":"patella_r","n":"髌骨（右）","e":"Kneecap (R)","s":"skeleton","g":"Musculoskeletal","c":"#efe6d2","p":[956587,178],"i":[2532720,918],"b":16},{"k":"forearm_r","n":"前臂骨（右）","e":"Forearm Bones (R)","s":"skeleton","g":"Musculoskeletal","c":"#efe6d2","p":[956765,278],"i":[2533638,1200],"b":16},{"k":"quadriceps_r","n":"股四头肌（右）","e":"Quadriceps (Front Thigh) (R)","s":"muscles","g":"Musculoskeletal","c":"#b5463d","p":[957043,2944],"i":[2534838,7386],"b":16},{"k":"scapula_r","n":"肩胛骨（右）","e":"Shoulder Blade (R)","s":"skeleton","g":"Musculoskeletal","c":"#efe6d2","p":[959987,2895],"i":[2542224,17274],"b":16},{"k":"ureter_r","n":"输尿管（右）","e":"Ureter (R)","s":"organs","g":"Renal / Urinary","c":"#b07a70","p":[962882,303],"i":[2559498,1200],"b":16},{"k":"spleen","n":"脾","e":"Spleen","s":"organs","g":"Immune / Lymphatic","c":"#7a3f4a","p":[963185,216],"i":[2560698,1200],"b":16},{"k":"stomach","n":"胃","e":"Stomach","s":"organs","g":"Digestive","c":"#d49383","p":[963401,203],"i":[2561898,1200],"b":16},{"k":"vena_cava_superior","n":"上腔静脉","e":"Superior Vena Cava","s":"vessels","g":"Cardiovascular","c":"#2e6db4","p":[963604,216],"i":[2563098,1200],"b":16},{"k":"trachea","n":"气管","e":"Trachea","s":"organs","g":"Respiratory","c":"#d7a9a0","p":[963820,383],"i":[2564298,2094],"b":16},{"k":"bladder","n":"膀胱","e":"Urinary Bladder","s":"organs","g":"Renal / Urinary","c":"#d9a36a","p":[964203,300],"i":[2566392,1200],"b":16}]}
 </script>
 <script type="text/plain" id="layersBin"></script>
+<script src="med3d/three.min.js"></script>
+<script src="med3d/skin.js"></script>
+<script src="med3d/layers.js"></script>
+<script>
+(function(){
+  var ok=!!(window.THREE && document.getElementById('skinSrc').textContent && document.getElementById('layersBin').textContent);
+  window.__MED3D_READY__=ok;
+})();
+</script>
 <script>
 (function(){
   // ============ 星图 / 经络3D 切换 ============
@@ -1875,18 +1876,35 @@ document.addEventListener('keydown', function(e){
     visible3d=true; pauseStar();
     var ld=document.getElementById('loading3d'); if(ld) ld.style.display='flex';
     ensureThree(function(){
-      try{ init3d(); }catch(e){ var l=document.getElementById('loading3d'); if(l) l.textContent='3D 资源加载失败，请通过联网地址打开'; return; }
+      try{ init3d(); }catch(e){ var l=document.getElementById('loading3d'); if(l) l.textContent='3D 资源加载失败：请确认 med3d 文件夹与本页面在同一目录'; return; }
       var l2=document.getElementById('loading3d'); if(l2) l2.style.display='none';
       if(window.__resize3d) window.__resize3d();
       wake3d();
     });
   }
   function show3d(force){
-    /* 3D 资源已拆为独立文件异步加载；未就绪时先等，避免读到空的 textContent */
+    /* m3d-click-v1: 点击立刻给出反馈——先切到3D视图并显示"载入中"，
+       再等资源就绪；用单一等待定时器，避免连点多开定时器造成"点几下才响应" */
+    var h=document.querySelector('.hero'); if(h) h.style.display='none';
+    var m=document.getElementById('meridian3d'); if(m) m.style.display='';
+    var t3=document.getElementById('tab3d'), tS=document.getElementById('tabStar');
+    if(t3) t3.classList.add('on'); if(tS) tS.classList.remove('on');
+    visible3d=true; pauseStar();
+    var ld0=document.getElementById('loading3d');
+    if(ld0){ ld0.style.display='flex'; ld0.textContent='正在载入 3D 资源…'; }
+
     if(!window.__MED3D_READY__){
-      var tries=0, timer=setInterval(function(){
-        if(window.__MED3D_READY__){ clearInterval(timer); show3d(true); }
-        else if(++tries>100){ clearInterval(timer); continue3d(); }
+      if(window.__m3dWaitTimer) return; // 已在等待，不再重复开定时器
+      var tries=0;
+      window.__m3dWaitTimer=setInterval(function(){
+        if(window.__MED3D_READY__){
+          clearInterval(window.__m3dWaitTimer); window.__m3dWaitTimer=0;
+          continue3d();
+        } else if(++tries>200){
+          clearInterval(window.__m3dWaitTimer); window.__m3dWaitTimer=0;
+          var l=document.getElementById('loading3d');
+          if(l) l.textContent='3D 资源加载失败：请确认 med3d 文件夹与本页面在同一目录';
+        }
       },100);
       return;
     }
@@ -3068,7 +3086,16 @@ document.addEventListener('keydown', function(e){
     window.__resize3d=function(){
       W=cv.clientWidth||cv.parentElement.clientWidth;
       H=cv.clientHeight||cv.parentElement.clientHeight;
-      if(!W||!H) return;
+      /* m3d-resize-v1: 真机在容器刚显示时可能量到 0，安排重试，避免永久空白 */
+      if(!W||!H){
+        if(!window.__m3dResizeRetry){
+          window.__m3dResizeRetry=setTimeout(function(){
+            window.__m3dResizeRetry=0;
+            if(visible3d && window.__resize3d) window.__resize3d();
+          },120);
+        }
+        return;
+      }
       renderer.setSize(W,H,false); camera.aspect=W/H; camera.updateProjectionMatrix();
       labelLayer.style.width=W+'px'; labelLayer.style.height=H+'px';
       wake3d();
@@ -3103,12 +3130,54 @@ document.addEventListener('keydown', function(e){
     };
     window.__cam=camera;
     wake3d();
+    /* m3d-resize-v1: 真机首帧布局滞后兜底——分多时点重测尺寸并强制补帧，
+       确保 canvas backing store 按最终容器尺寸重建，首屏不再空白 */
+    (function schedule(){
+      var n=0;
+      function recheck(){
+        n++;
+        if(window.__resize3d) window.__resize3d();
+        needFrame=true;
+        if(visible3d && loop3d && !raf3d) raf3d=requestAnimationFrame(loop3d);
+        if(n<5) setTimeout(recheck, n===1?60:(n===2?180:400));
+      }
+      requestAnimationFrame(function(){ requestAnimationFrame(recheck); });
+      setTimeout(recheck, 500);
+    })();
   }
 
   // 支持 #3d 直达（也便于无头浏览器验证）
   if(location.hash==='#3d') show3d();
 })();
 
+</script>
+<style id="m3d-fold-v1">
+.m3d-foldhead{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 0 7px;padding:0 2px}
+.m3d-foldhead span{font-size:10.5px;letter-spacing:.12em;color:#3fb6a0;font-weight:700}
+.m3d-foldhead button,.m3d-views .m3d-foldview{background:#2f8f7d;border:1px solid #2f8f7d;color:#04120f;font:inherit;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;cursor:pointer;line-height:1.4}
+.m3d-merlist.fold{width:auto;max-width:none;padding:6px 8px}
+.m3d-merlist.fold .m3d-tabs,.m3d-merlist.fold .m3d-pane{display:none!important}
+.m3d-merlist.fold .m3d-foldhead{margin:0}
+.m3d-views .m3d-foldview{padding:5px 10px}
+.m3d-views.fold button:not(.m3d-foldview){display:none!important}
+@media(max-width:760px){.m3d-foldhead span{font-size:9.5px}.m3d-foldhead button,.m3d-views .m3d-foldview{font-size:10px;padding:3px 7px}}
+</style>
+<script id="m3d-fold-v1-js">
+(function(){
+  var L=document.getElementById('m3dFoldL'), P=document.getElementById('merlist3d');
+  var R=document.getElementById('m3dFoldR'), V=document.getElementById('views3d');
+  function bind(btn,panel,collapsedText){
+    if(!btn||!panel) return;
+    btn.addEventListener('click',function(e){
+      e.stopPropagation();
+      var folded=panel.classList.toggle('fold');
+      btn.textContent=folded?collapsedText:'收起';
+      btn.setAttribute('aria-expanded',folded?'false':'true');
+    });
+  }
+  bind(L,P,'展开');
+  bind(R,V,'视角 ▾');
+})();
 </script>
 </body>
 </html>

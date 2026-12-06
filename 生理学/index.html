@@ -2971,6 +2971,29 @@ body.wb-sprint .chap.wb-star{border-left:3px solid #d96a2b}
 </script>
 
 
+<style id="rush-card-v1">
+.qhead{display:flex;gap:8px;align-items:center;margin-bottom:9px;font-size:12px;color:var(--mu);flex-wrap:wrap}
+.tag.card-t{background:var(--am-soft);color:#a8722c}
+.chname{font-weight:600;color:var(--tx2)}
+.num{margin-left:auto}
+.stem{font-size:15px;margin-bottom:11px;line-height:1.75}
+.bkflip{overflow:visible;background:transparent;border:0;padding:0;box-shadow:none;perspective:1400px;margin:12px 0}
+.bkflip:before{display:none}
+.bkflip .bk-in{display:grid;transform-style:preserve-3d;transition:transform .72s cubic-bezier(.2,.85,.2,1)}
+.bkflip.flipped .bk-in{transform:rotateY(180deg)}
+.bkflip .bk-face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px 18px;box-shadow:var(--sh,0 4px 18px rgba(0,0,0,.08));cursor:pointer}
+.bkflip .bk-back{transform:rotateY(180deg);background:linear-gradient(155deg,#fffdf9,#faf3e9);border-color:#e7d9bd}
+.bkflip .bk-front{position:relative}
+.bkflip .bk-front:after{content:"翻面看答案 ⟳";position:absolute;right:16px;bottom:14px;font-size:11.5px;color:var(--gold,#c98a3c);letter-spacing:.04em}
+.bkflip .bk-ans{margin-top:10px;font-size:14px;line-height:1.85;color:var(--tx2)}
+.bkflip .bk-ans ol{margin:0;padding-left:20px}
+.bkflip .bk-ans li{margin-bottom:5px}
+.bkflip .bk-face .act{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.bkflip .bk-face .btn.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.bkflip .bk-turn{border:0;background:none;color:var(--ac);font-size:13px;cursor:pointer;padding:0}
+html[data-theme="dark"] .bkflip .bk-back{background:linear-gradient(160deg,#1e2229,#191d24)!important;border-color:#2e3340!important}
+@media (prefers-reduced-motion:reduce){.bkflip .bk-in{transition:none}}
+</style>
 <script id="phy-rush-v1">
 /* ===== 生理学 · 期末冲刺刷（docx 题库：13 名解 + 12 简答；整块删除即回滚） ===== */
 var RUSH_BANK = {"terms": [{"n": "内环境稳态", "a": "机体通过多种调节机制，使内环境的各种化学成分和理化性特性保持相对稳定。"}, {"n": "被动转运", "a": "是指顺电化学梯度的跨膜转运形式，其主要特点是不需要额外供能。"}, {"n": "主动转运", "a": "是指细胞膜通过本身的能量消耗，将物质逆电化学梯度进行的转运过程，其主要特点是需要额外供能。"}, {"n": "静息电位", "a": "细胞安静时存在于细胞膜内外两侧的电位差，称为静息电位。"}, {"n": "动作电位", "a": "是指可兴奋细胞在受到一次有效刺激后，膜电位在静息电位基础上产生的一个快速、可传播的膜电位波动。"}, {"n": "血细胞比容", "a": "血细胞在血液中所占的容积百分比，称为血细胞比容。"}, {"n": "每分心输出量（心输出量）", "a": "一侧心室每分钟泵出的血液总量，称为每分输出量，等于每搏输出量和心率的乘积。"}, {"n": "肺活量", "a": "指最大吸气后，用力呼气所能呼出的最大气量，等于潮气量、补吸气量和补呼气量之和。"}, {"n": "肺泡通气量", "a": "是指每分钟吸入肺泡的新鲜空气量。肺泡通气量＝（潮气量-无效腔通气量）×呼吸频率"}, {"n": "肾小球滤过率", "a": "是指单位时间内（每分钟）两肾生成的超滤液量。"}, {"n": "神经递质", "a": "是指由突触前膜释放，在神经元之间或神经元与效应器细胞之间传递信息的特殊化学物质。"}, {"n": "激素", "a": "是指由内分泌腺或内分泌细胞合成和分泌，以体液为媒介，在细胞间传递调控信息的高效生物活性物质。"}, {"n": "允许作用", "a": "即有些激素本身并不能直接对某些组织细胞产生生物效应，然而它的存在可使另外一种激素的作用明显增强。"}], "qas": [{"q": "骨骼肌细胞的收缩原理", "a": "①兴奋通过横管传向肌细胞内部：肌膜上的动作电位沿肌膜和横管传播，并激活肌膜和横管膜上的L型钙通道。\n②三联管处的信息传递：L型钙通道激活后，引起终池膜上的RYR激活。\n③肌质网释放Ca²⁺进入肌质终池膜上的Ca²⁺释放通道开放，大量的Ca²⁺释放进入肌质，与肌钙蛋白结合，从而触发肌丝滑行，肌肉收缩。\n④Ca²⁺由肌质向肌质网的再聚集，肌质网膜上的Ca²⁺泵被激活。浓度差将Ca²⁺从肌质转运到肌质网中，Ca²⁺即与肌钙蛋白解离，引发肌肉舒张。"}, {"q": "生理性止血的过程", "a": "①小血管收缩：当小血管损伤，胶原纤维暴露，发生黏附、聚集的同时，血小板迅速释放出缩血管物质，使受损的血管发生收缩，血管口径变小，使局部血流减少，有助于止血。\n②血小板止血栓的形成：由于黏附和集聚，胶原组织上的血小板迅速被激活。已激活的血小板不断吸引更多血小板相互聚集，最终在伤口处形成松软的血小板栓子，黏着并堵塞伤口，起到暂时止血作用。\n③血液凝固：激活的血小板为凝血因子反应提供磷脂表面，吸附大量凝血因子，启动凝血过程，在局部发生血液凝固，以加固止血栓。"}, {"q": "交叉配血", "a": "①交叉配血试验的主侧是指供血者的红细胞与受血者的血清进行配合，次侧是指受血者的红细胞与供血者的血清进行配合，分别观察它们是否发生凝集。\n②如果交叉配血试验的主次两侧都没有凝集反应，即为配血相合，可以进行输血。\n③如果主侧有凝集反应即为配血不合，绝对不可进行输血\n④如果主侧不凝集而次侧有凝集，则只能在紧急情况下缓慢少量输血"}, {"q": "动脉血压的形成", "a": "①心血管系统内足够的血液充盈是形成血压的前提\n②心室收缩射血推动血液流动\n③来自小微动脉的外周阻力\n④大动脉的弹性储器作用，具有缓冲动脉血压的作用"}, {"q": "影响动脉血压的因素", "a": "①每搏输出量：每搏输出量对收缩压的影响显著，每搏输出量增加收缩压随之升高。\n②心率：心率对舒张压的影响显著，心率加快舒张压随之升高。\n③外周阻力：外周阻力对舒张压的影响显著，外周阻力增大舒张压随之升高。\n④大动脉管壁的弹性：大动脉管壁失去弹性脉压随之升高\n⑤循环血量和血管容量的比例：循环血量和血管容量的比例降低血压随之降低"}, {"q": "影响肾小球滤过的因素", "a": "（1）有效率过压\n①肾小球毛细血管血压的改变：当动脉血压降低到70mmHg以下时，超过肾的自身调节范围，肾小球毛细血管血压将相应下降，有效滤过压降低，肾小球滤过率也减少。\n②血浆胶体渗透压的改变：当血浆蛋白浓度明显降低时，血浆胶体渗透压下降，有效滤过压升高，肾小球滤过率也随之增加。\n③肾小囊内压的改变：输尿管阻塞时，囊内压随之升高，导致有效滤过压降低，肾小球滤过率降低。\n（2）滤过膜通透性和面积\n①滤过膜通透性改变：病理情况下增加了滤过膜的通透性出现蛋白尿或血尿。\n②滤过膜面积改变：有效滤过面积减少，肾小球滤过率明显降低，出现尿少甚至无尿。\n（3）肾血浆流量\n肾血浆流量主要通过影响滤过平衡的位置调节肾小球滤过率。"}, {"q": "呼吸膜", "a": "①肺泡与肺毛细血管之间进行气体交换所经的组织结构，称为呼吸膜。\n②呼吸膜有6层结构，自肺毛细血管向肺泡，依次为毛细血管内皮细胞、毛细血管基膜、间质、肺泡上皮基膜、肺泡上皮细胞和含肺表面活性物质的液体分子层。"}, {"q": "肺表面活性物质的生理意义", "a": "①维持肺泡容积的相对稳定：小肺泡表面活性物质的密度大降低表面作用张力作用强，使肺泡内压不致过高，防止小肺泡塌陷；大肺泡则因表面活性物质密度小，因而降低表面张力作用小，表面张力相对较大，使肺泡内压与小肺泡大致相等而不会过度膨胀，从而维持大小不同肺泡容积的相对稳定。\n②降低吸气阻力，减少吸气做功：肺通气阻力2/3源于弹性阻力，而肺总弹性阻力的2/3是由肺泡表面张力产生的肺回缩力构成。肺表面活性物质降低肺泡表面张力，从而减少吸气阻力，减少呼吸做功。\n③防止液体在肺泡积聚：肺表面活性物质可减弱表面张力对肺毛细血管血浆和肺组织液的抽吸作用，防止液体渗入肺泡腔，避免肺水肿的发生。"}, {"q": "突触传递过程", "a": "①突触前神经元兴奋，动作电位抵达神经末梢引起突触前膜去极化。\n②去极化使前膜结构中电压门控Ca²⁺通道开放，Ca²⁺内流，其内流量与递质释放量成正比。\n③突触囊泡前移，与前膜接触、融合。\n④囊泡内递质以胞裂外排方式释放入突触间隙。\n⑤递质从间隙扩散到达突触后膜，作用于后膜上的特异性受体或化学门控通道。\n⑥突触后膜离子通道开放或关闭，引起跨膜离子流动。\n⑦突触后膜电位去极化或超极化产生突触后电位，引起突触后神经元兴奋性的改变。\n⑧递质与受体作用后立即被分解或移除。"}, {"q": "神经骨骼肌接头的兴奋传递过程", "a": "①首先接头前膜去极化，引起该处特有的电压门控Ca²⁺通道开放，Ca²⁺内流通过胞裂外排的方式释放ACh。\n②当ACh扩散至终板膜时，激活膜上N₂型胆碱能受体阳离子通道出现Na²⁺内流与K⁺外流。终板膜去极化，形成终板电位。\n③当EPP传递至邻近肌细胞膜时，可刺激该处膜上的电压门控Na²⁺通道开放，引起Na²⁺内流和胞膜去极化。当去极化达到阈电位时，引起肌细胞兴奋。"}, {"q": "甲状腺激素的生理作用", "a": "（1）对新陈代谢的影响\n①对能量代谢的影响：提高BMR是TH最显著的效应。TH可使绝大多数组织的产热量\n和耗氧率增加，此为TH的产热效应。\n②对物质代谢的影响\nⅠ.糖代谢：对糖代谢的作用呈双向性，既升血糖又降血糖。\nⅡ.脂肪代谢：对脂肪代谢呈双向性，既促进脂肪的合成又促进脂肪的分解，但是促分解的作用大于促合成的作用。\nⅢ.蛋白质代谢：对蛋白质的调节也是双向性。生理情况下，促进蛋白质合成呈正氮平衡。\n（2）对生成发育的影响\n促进机体生长发育的作用特别是对脑、骨髓的发育十分重要。\n（3）对中枢神经系统的影响\n提高神经系统的兴奋性。\n（4）对心血管系统的影响\n增强心血管系统活动的作用。\n（5）对消化系统的影响\n促进消化道的运动和消化腺的分泌"}, {"q": "下丘脑-垂体-甲状腺轴的调节", "a": "①甲状腺直接受腺垂体分泌的TSH的调控，下丘脑释放的TRH又控制TSH分泌。\n②下丘脑促垂体区分泌的TRH经垂体门脉系统到达腺垂体，作用于TSH细胞膜上的TRHR，促进TSH的合成和分泌。\n③TSH从腺垂体分泌入血，经血液循环到达甲状腺，与甲状腺滤泡上皮细胞上的受体结合，促进TH的分泌，促进甲状腺滤泡上皮细胞内核酸和蛋白质合成，使细胞增生，腺体增大。\n④当血液中TH升高就负反馈抑制下丘脑TRH、腺垂体TSH分泌。"}]};
@@ -2980,6 +3003,7 @@ function rushSave(o){ try{ localStorage.setItem(RUSH_KEY,JSON.stringify(o)); }ca
 function rushState(){
   var o=rushLoad();
   if(!o.sub) o.sub={};
+  if(!o.sel) o.sel={};
   if(!o.cards) o.cards={};
   return o;
 }
@@ -3016,14 +3040,47 @@ function rushCardList(){
   RUSH_BANK.qas.forEach(function(x,i){ out.push({ id:"rs"+i, ch:"简答题", q:x.q, a:x.a, kind:"简答背诵" }); });
   return out;
 }
+function rushAnsList(s){
+  var parts=String(s||"").split(/\n+/).filter(function(x){return x.trim();});
+  if(parts.length===1){
+    var seg=parts[0].split(/(?=[①②③④⑤⑥⑦⑧⑨⑩⑪⑫])/).filter(function(x){return x.trim();});
+    if(seg.length>1) parts=seg;
+  }
+  return parts.map(function(x){return '<li>'+WB.esc(x.replace(/^[①②③④⑤⑥⑦⑧⑨⑩⑪⑫]\s*/,''))+'</li>';}).join('');
+}
+function rushBindCards(){
+  var boxes=document.querySelectorAll('#app .bkflip[data-card]');
+  Array.prototype.forEach.call(boxes,function(box){
+    if(box.__rushBound) return; box.__rushBound=1;
+    var id=box.getAttribute('data-card');
+    var k=box.querySelector('.bk-known'), u=box.querySelector('.bk-unknown'), turn=box.querySelector('.bk-turn');
+    function flip(){ box.classList.toggle('flipped'); }
+    function mark(known){
+      var ST=rushState(); ST.cards[id]={seen:true,known:!!known}; rushSave(ST);
+      if(k) k.classList.toggle('on',!!known);
+      if(u) u.classList.toggle('on',!known);
+      WB.toast(known?"已标记：记住了":"已标记：没记住");
+    }
+    box.addEventListener('click',function(e){ if(e.target.closest('button')) return; flip(); });
+    if(turn) turn.onclick=function(e){ e.stopPropagation(); flip(); };
+    if(k) k.onclick=function(e){ e.stopPropagation(); mark(true); };
+    if(u) u.onclick=function(e){ e.stopPropagation(); mark(false); };
+    var sv=rushState().cards[id];
+    if(sv && (sv.seen || sv===1)){
+      box.classList.add('flipped');
+      if(k) k.classList.toggle('on',sv.known!==false);
+      if(u) u.classList.toggle('on',sv.known===false);
+    }
+  });
+}
 function renderRush(){
   var ST=rushState();
   var qs=rushChoices(), cs=rushCardList();
   var ch=(document.getElementById("rushCh")||{}).value||"";
   var ty=(document.getElementById("rushTy")||{}).value||"";
   var h=[];
-  h.push('<div class="card"><h2>期末冲刺刷 · 名解与简答</h2>');
-  h.push('<div class="muted">来源：《生理名解及简答》——13 个名词解释 + 12 道简答。选择题为「给定义选名词」，背诵卡点开看完整答案；做错自动进「④ 隔天复」。进度只存本机。</div>');
+  h.push('<div class="card"><h2>期末冲刺刷 · 完整题库</h2>');
+  h.push('<div class="muted">本站期末题库集中练习：全部 <b>'+qs.length+'</b> 道选择题 + <b>'+cs.length+'</b> 张名解 / 简答背诵卡。按范围筛选题目一次性全部铺开，选完自动出答案与解析，不用一道一道点提交。错题自动进「④ 隔天复」，做题进度只存本机。</div>');
   h.push('<div class="row" style="margin-top:12px">');
   h.push('<select id="rushCh"><option value="">全部范围</option>'+['名词解释','简答题'].map(function(x){return '<option value="'+x+'"'+(ch===x?' selected':'')+'>'+x+'</option>';}).join('')+'</select>');
   h.push('<select id="rushTy"><option value="">全部题型</option>'+['单选题','背诵卡'].map(function(x,i){var v=i?'card':'q';return '<option value="'+v+'"'+(ty===v?' selected':'')+'>'+x+'</option>';}).join('')+'</select>');
@@ -3051,15 +3108,16 @@ function renderRush(){
   }
   if(ty!=="q"){
     var cards=cs.filter(function(x){ return !ch||x.ch===ch; });
-    h.push('<div class="section-title">背诵卡（'+cards.length+'）</div>');
-    cards.forEach(function(c){
-      var open=!!ST.cards[c.id];
-      h.push('<div class="q-item"><div class="row"><span class="tag zz">'+c.kind+'</span><span style="flex:1"></span><span class="mini">'+(open?'✓ 已过':'未过')+'</span></div>');
-      h.push('<div style="font-weight:600;margin-top:6px">'+WB.esc(c.q)+'</div>');
-      h.push('<div class="why wb-ans" style="white-space:pre-wrap;margin-top:8px">'+WB.esc(c.a)+'</div>');
-      h.push('<div class="row" style="margin-top:8px"><button class="btn sm" onclick="rushCard(\''+c.id+'\')">'+(open?'取消已过':'标记已过')+'</button></div></div>');
+    h.push('<div class="section-title">简答 / 论述背诵卡（'+cards.length+'）</div>');
+    cards.forEach(function(c,i){
+      var head='<div class="qhead"><span class="tag card-t">'+WB.esc(c.kind)+'</span><span class="chname">简答 / 论述背诵卡</span><span class="num">第 '+(i+1)+' 张</span></div>';
+      h.push('<div class="bkcard bkflip" data-card="'+c.id+'"><div class="bk-in">');
+      h.push('<div class="bk-face bk-front">'+head+'<div class="stem">'+WB.esc(c.q)+'</div></div>');
+      h.push('<div class="bk-face bk-back">'+head+'<div class="bk-ans"><ol>'+rushAnsList(c.a)+'</ol></div><div class="act"><button type="button" class="btn gho sm bk-known">记住了</button><button type="button" class="btn gho sm bk-unknown">没记住</button><button type="button" class="bk-turn">↩ 返回题目</button></div></div>');
+      h.push('</div></div>');
     });
   }
+  setTimeout(rushBindCards,0);
   return h.join("");
 }
 function rushAnswer(id,btn){
@@ -3067,7 +3125,7 @@ function rushAnswer(id,btn){
   if(!q) return;
   if(Object.prototype.hasOwnProperty.call(ST.sub,id)) return;
   var opt=btn.getAttribute("data-opt"), ok=(opt===q.ans);
-  q.sel=opt; ST.sub[id]=ok; rushSave(ST);
+  ST.sel[id]=opt; ST.sub[id]=ok; rushSave(ST);
   if(!ok){
     S.quiz.attempts++; S.quiz.wrong.unshift({qid:id,date:today()});
     addSrs({type:"rush",ref:id,label:"冲刺错题："+q.ans,text:q.ans+"："+q.why});
@@ -3082,10 +3140,10 @@ function rushCard(id){
 }
 function rushReset(){
   if(!confirm("确定清空期末冲刺刷的答题与背诵进度？错题复习队列不受影响。")) return;
-  rushSave({sub:{},cards:{}}); render(); WB.toast("已清空");
+  rushSave({sub:{},sel:{},cards:{}}); render(); WB.toast("已清空");
 }
 document.querySelectorAll("#nav button").forEach(function(b){
-  b.addEventListener("click",function(){ if(b.getAttribute("data-tab")==="rush"){ setTimeout(function(){ var c=document.getElementById("rushCh"),t=document.getElementById("rushTy"); function bind(el,fn){ if(el&&!el.__bound){el.addEventListener("change",function(){fn();renderRush();});el.__bound=1;} } bind(c,function(){}); bind(t,function(){}); },0); } });
+  b.addEventListener("click",function(){ if(b.getAttribute("data-tab")==="rush"){ setTimeout(function(){ var c=document.getElementById("rushCh"),t=document.getElementById("rushTy"); function bind(el){ if(el&&!el.__bound){el.addEventListener("change",function(){ render(); });el.__bound=1;} } bind(c); bind(t); },0); } });
 });
 </script>
 
