@@ -2619,3 +2619,6 @@ html[data-theme="dark"] [style*="background:#ecfdf5" i],
 html[data-theme="dark"] [style*="background:#d1fae5" i],
 html[data-theme="dark"] [style*="background:white" i]{background:var(--card,#171a23)!important;color:var(--text,#e8eaf2)!important}
 /* END cet-dark-v3 */
+
+/* ===== 背单词按钮行：居中兜底（JS 隐藏时用 inline none 覆盖本规则） ===== */
+#wordNavRow { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
