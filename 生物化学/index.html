@@ -5724,8 +5724,9 @@ function rushReset(){
   if(!confirm("确定清空期末冲刺刷的答题与背诵进度？错题复习队列不受影响。")) return;
   rushSave({sub:{},sel:{},cards:{}}); render(); WB.toast("已清空");
 }
-document.querySelectorAll("#nav button").forEach(function(b){
-  b.addEventListener("click",function(){ if(b.getAttribute("data-tab")==="rush"){ setTimeout(function(){ var c=document.getElementById("rushCh"),t=document.getElementById("rushTy"); function bind(el){ if(el&&!el.__bound){el.addEventListener("change",function(){ render(); });el.__bound=1;} } bind(c); bind(t); },0); } });
+document.addEventListener("change",function(e){
+  var el=e.target;
+  if(el && (el.id==="rushCh" || el.id==="rushTy")) render();
 });
 </script>
 
