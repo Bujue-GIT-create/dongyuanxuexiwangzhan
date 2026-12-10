@@ -45,9 +45,25 @@ function wordViewKey() {
     return 'cet_wordview_' + (currentUserId || 'guest');
 }
 
+/* 词库名 → 对应的完整词表。用于判断“当前正在翻的是不是这个词库本身”，
+   避免复习用的临时列表（如今日复习的到期单词）把词库进度覆盖成 0。 */
+function bankListOf(bank) {
+    if (bank === 'cet4' && typeof cet4Words !== 'undefined') return cet4Words;
+    if (bank === 'cet4syl' && typeof cet4SyllabusWords !== 'undefined') return cet4SyllabusWords;
+    if (bank === 'cet6' && typeof cet6Words !== 'undefined') return cet6Words;
+    if (bank === 'cet6syl' && typeof cet6SyllabusWords !== 'undefined') return cet6SyllabusWords;
+    if (bank === 'cet4full' && typeof cet4FullWords !== 'undefined') return cet4FullWords;
+    if (bank === 'cet6full' && typeof cet6FullWords !== 'undefined') return cet6FullWords;
+    return null;
+}
+
 function saveWordPosition() {
     const sel = document.getElementById('wordBankSelect');
     if (!sel) return;
+    // 只有当前列表就是这个词库本身时才记录位置；
+    // 今日复习 / 错题重练等临时列表不写入，防止把真实进度冲掉。
+    const bankList = bankListOf(sel.value);
+    if (!bankList || currentWordList !== bankList) return;
     try {
         localStorage.setItem(wordPosKey(sel.value), String(currentWordIndex));
         localStorage.setItem(wordBankKey(), sel.value);
@@ -526,8 +542,6 @@ function setSpeechAccent(lang) {
       只要能上网，任何浏览器都能播放。 */
 var SPEECH_API_OK = ('speechSynthesis' in window) && (typeof SpeechSynthesisUtterance === 'function');
 var speechOnlineWarned = false;
-var speechAudio = null;
-var speechAudioUrl = '';
 
 function isTouchDevice() {
     if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return true;
@@ -541,39 +555,65 @@ function wordAudioUrl(text) {
     return 'https://dict.youdao.com/dictvoice?audio=' + encodeURIComponent(text) + '&type=' + type;
 }
 
-/* 提前把当前单词的音频下载好，点击时直接播放，几乎不用等 */
-function preloadWordAudio(text) {
-    if (SPEECH_API_OK || !text) return;
+/* ---------- 单词发音：在线音频为主，提前下载好，点击即响 ----------
+   系统语音在很多设备上要么没有、要么首次合成要等一二秒，所以单词朗读统一
+   走在线发音（有道，分发音色），并把前后几个词一起预取到内存。 */
+var wordAudioCache = {};        // url -> Audio
+var wordAudioKeys = [];
+var WORD_AUDIO_CACHE_MAX = 16;
+
+function prefetchWordAudio(text) {
+    if (!text) return;
     var url = wordAudioUrl(text);
-    if (speechAudioUrl === url && speechAudio) return;
+    if (wordAudioCache[url]) return;
     try {
-        if (!speechAudio) speechAudio = new Audio();
-        speechAudio.preload = 'auto';
-        speechAudio.src = url;
-        speechAudioUrl = url;
-        speechAudio.load();
+        var a = new Audio();
+        a.preload = 'auto';
+        a.src = url;
+        a.load();
+        wordAudioCache[url] = a;
+        wordAudioKeys.push(url);
+        while (wordAudioKeys.length > WORD_AUDIO_CACHE_MAX) {
+            var old = wordAudioKeys.shift();
+            if (old && wordAudioCache[old]) {
+                try { wordAudioCache[old].pause(); wordAudioCache[old].removeAttribute('src'); } catch (e) {}
+                delete wordAudioCache[old];
+            }
+        }
     } catch (e) {}
 }
 
-function speakOnline(text) {
-    var url = wordAudioUrl(text);
-    try {
-        if (!speechAudio) speechAudio = new Audio();
-        if (speechAudioUrl !== url) {
-            speechAudio.pause();
-            speechAudio.src = url;
-            speechAudioUrl = url;
-        } else {
-            try { speechAudio.currentTime = 0; } catch (e) {}
-        }
-        var p = speechAudio.play();
-        if (p && typeof p.catch === 'function') {
-            p.catch(function () { showToast('联网发音失败，请检查网络后再试'); });
-        }
-    } catch (e) {
-        showToast('联网发音失败，请检查网络后再试');
+/* 旧名字保留，其他地方仍在调用 */
+function preloadWordAudio(text) { prefetchWordAudio(text); }
+
+/* 预取当前词前后共 5 个，翻页后点朗读不用等下载 */
+function prefetchWordWindow() {
+    if (!currentWordList || !currentWordList.length) return;
+    var idxs = [currentWordIndex, currentWordIndex + 1, currentWordIndex + 2, currentWordIndex - 1];
+    for (var i = 0; i < idxs.length; i++) {
+        var w = currentWordList[idxs[i]];
+        if (w && w.en) prefetchWordAudio(w.en);
     }
-    if (!speechOnlineWarned) {
+}
+
+function playWordAudio(text, onFail) {
+    if (!text) return;
+    var url = wordAudioUrl(text);
+    var a = wordAudioCache[url];
+    if (!a) { prefetchWordAudio(text); a = wordAudioCache[url]; }
+    if (!a) { if (onFail) onFail(); return; }
+    try {
+        a.currentTime = 0;
+        var p = a.play();
+        if (p && typeof p.catch === 'function') {
+            p.catch(function () { if (onFail) onFail(); });
+        }
+    } catch (e) { if (onFail) onFail(); }
+}
+
+function speakOnline(text) {
+    playWordAudio(text, function () { showToast('发音加载失败，请检查网络后再试'); });
+    if (!speechOnlineWarned && !SPEECH_API_OK) {
         speechOnlineWarned = true;
         showToast('这个浏览器没有内置语音，已自动改用联网发音（需要网络）');
     }
@@ -623,7 +663,12 @@ window.addEventListener('pagehide', stopSpeechKeepAlive);
 function speakEnglish(text, rate) {
     if (!text) return;
     if (!SPEECH_API_OK) { speakOnline(text); return; }
+    speakWithTTS(text, rate, false);
+}
 
+/* 只用系统语音朗读。noOnlineFallback=true 时失败不再转在线发音，避免和单词发音互相回调 */
+function speakWithTTS(text, rate, noOnlineFallback) {
+    if (!text || !SPEECH_API_OK) return;
     var synth = window.speechSynthesis;
     if (!speechVoiceCache.length) refreshSpeechVoices();
     if (synth.paused) synth.resume();
@@ -645,12 +690,12 @@ function speakEnglish(text, rate) {
     var fallbackDone = false;
     u.onstart = function () { started = true; };
     u.onerror = function () {
-        if (!started && !fallbackDone) { fallbackDone = true; speakOnline(text); }
+        if (!started && !fallbackDone && !noOnlineFallback) { fallbackDone = true; speakOnline(text); }
     };
     synth.speak(u);
 
     // 有些手机浏览器有这个接口却发不出声：1.5 秒还没动静就改用联网发音
-    if (isTouchDevice()) {
+    if (isTouchDevice() && !noOnlineFallback) {
         setTimeout(function () {
             if (started || fallbackDone) return;
             fallbackDone = true;
@@ -665,7 +710,16 @@ var speechNetWarned = false;
 function speakCurrentWord() {
     if (!currentWordList || currentWordList.length === 0) return;
     const word = currentWordList[currentWordIndex];
-    if (word) speakEnglish(word.en);
+    if (word) speakWord(word.en);
+}
+
+/* 读一个单词：优先在线音频（快、英美音稳定），失败再退回系统语音 */
+function speakWord(text) {
+    if (!text) return;
+    playWordAudio(text, function () {
+        if (SPEECH_API_OK) speakWithTTS(text, 0.9, true);
+        else showToast('发音加载失败，请检查网络后再试');
+    });
 }
 
 function saveAutoSpeak() {
@@ -738,11 +792,11 @@ function showWord() {
 
     document.getElementById('wordProgress').textContent = `进度：${currentWordIndex + 1} / ${currentWordList.length}`;
     saveWordPosition();
-    preloadWordAudio(word.en);
+    prefetchWordWindow();
 
     // 自动朗读
     if (loadAutoSpeakPref()) {
-        speakEnglish(word.en);
+        speakCurrentWord();
     }
 }
 
@@ -952,6 +1006,7 @@ function loadListeningOptions() {
 }
 
 function loadListening() {
+    if (typeof stopListeningPlay === 'function') stopListeningPlay();
     const index = parseInt(document.getElementById('listeningSelect').value);
     const material = getAllListeningMaterials()[index];
     if (!material) return;
@@ -1010,6 +1065,13 @@ function selectListeningOption(qIndex, oIndex, element, correctAnswer) {
 }
 
 let currentListeningScript = '';
+var listeningAudio = null;
+var listeningIndex = -1;
+
+function listeningAudioPath(index) {
+    return 'audio/l' + (index < 10 ? '0' + index : index) + '.mp3';
+}
+
 function playListening() {
     const all = getAllListeningMaterials();
     const index = parseInt(document.getElementById('listeningSelect').value);
@@ -1018,10 +1080,99 @@ function playListening() {
     currentListeningScript = material.script.replace(/^[WM]:\s*/gm, '').replace(/\n/g, '. ');
     if (typeof markDailyStep === 'function') markDailyStep('listening');
     const rate = parseFloat(document.getElementById('listeningRate').value) || 0.9;
+    playListeningAudio(index, rate, material);
+}
+
+/* 优先播放内置音频：提前合成好，点下即响，不依赖浏览器语音。
+   只有音频缺失或没网读不到时才退回浏览器朗读。 */
+function playListeningAudio(index, rate, material) {
+    stopListeningPlay();
+    try {
+        if (!listeningAudio) listeningAudio = new Audio();
+        listeningIndex = index;
+        listeningAudio.onerror = function () {
+            if (listeningIndex !== index) return;
+            fallbackListeningSpeech(material, rate);
+        };
+        listeningAudio.src = listeningAudioPath(index);
+        listeningAudio.playbackRate = rate;
+        var p = listeningAudio.play();
+        if (p && typeof p.catch === 'function') {
+            p.catch(function () {
+                if (listeningIndex !== index) return;
+                fallbackListeningSpeech(material, rate);
+            });
+        }
+    } catch (e) {
+        fallbackListeningSpeech(material, rate);
+    }
+}
+
+var listeningFallbackWarned = false;
+function fallbackListeningSpeech(material, rate) {
+    if (!material) return;
+    if (!listeningFallbackWarned) {
+        listeningFallbackWarned = true;
+        showToast('内置音频没加载到，先用浏览器朗读代替（音频文件需和网页放在同一目录）');
+    }
     speakEnglish(currentListeningScript, rate);
 }
 
+/* 在“听力材料”列表里定位某套真题的某一组，供真题页播放内置音频。
+   直接按 getAllListeningMaterials 的拼装顺序算下标——同名的小题组也不会混淆。 */
+function listeningIndexForPaper(paper, gi) {
+    if (!paper || !paper.listening || !paper.listening.groups) return -1;
+    var base = (typeof listeningMaterials !== 'undefined' && listeningMaterials) ? listeningMaterials.length : 0;
+    var offset = 0;
+    var list = (typeof examPapers !== 'undefined' && examPapers) ? examPapers : [];
+    for (var i = 0; i < list.length; i++) {
+        var p = list[i];
+        var gs = (p.listening && p.listening.groups) ? p.listening.groups : [];
+        var same = (p === paper) ||
+            (p.year === paper.year && p.set === paper.set && p.level === paper.level);
+        if (same) {
+            if (gi < 0 || gi >= gs.length || !gs[gi] || !gs[gi].script) return -1;
+            return base + offset + gi;
+        }
+        for (var k = 0; k < gs.length; k++) {
+            if (gs[k] && gs[k].script) offset++;
+        }
+    }
+    return -1;
+}
+
+/* 播放内置音频，播完/失败分别回调。返回 false 表示没法播内置音频。 */
+function playBuiltinListening(index, rate, onEnd, onFail) {
+    if (index < 0) return false;
+    var finished = false;
+    function finish(ok) {
+        if (finished) return;
+        finished = true;
+        if (ok) { if (onEnd) onEnd(); }
+        else { if (onFail) onFail(); }
+    }
+    try {
+        stopListeningPlay();
+        if (!listeningAudio) listeningAudio = new Audio();
+        listeningIndex = index;
+        listeningAudio.onerror = function () { finish(false); };
+        listeningAudio.onended = function () { finish(true); };
+        listeningAudio.src = listeningAudioPath(index);
+        listeningAudio.playbackRate = rate || 1;
+        var p = listeningAudio.play();
+        if (p && typeof p.catch === 'function') {
+            p.catch(function () { finish(false); });
+        }
+        return true;
+    } catch (e) {
+        return false;
+    }
+}
+
 function stopListeningPlay() {
+    if (listeningAudio) {
+        try { listeningAudio.pause(); listeningAudio.currentTime = 0; } catch (e) {}
+    }
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
 }
 
@@ -2525,22 +2676,131 @@ function openWordReview() {
     renderWordReviewHome();
 }
 
+/* ---------- 统一复习：一切以 srsCards 为唯一数据源 ----------
+   复习计划（今天/明天/3天内）、翻卡标记、四种练习，共用同一份记忆卡片；
+   任何一次标记或答题都会写回它，所以“背单词页标记”和“复习页”永远同步。 */
+function srsPlanStats() {
+    var cards = (typeof getSrs === 'function') ? getSrs() : {};
+    var today = dayKey();
+    var tomorrow = shiftDay(today, 1);
+    var in3 = shiftDay(today, 3);
+    var s = { today: [], tomorrow: [], in3: 0, total: 0 };
+    Object.keys(cards).forEach(function (en) {
+        var c = cards[en] || {};
+        s.total++;
+        if (!c.due || c.due <= today) s.today.push(en);
+        else if (c.due === tomorrow) s.tomorrow.push(en);
+        else if (c.due <= in3) s.in3++;
+    });
+    return s;
+}
+
+/* 词库里找词；找不到就退回 srsCards 里存过的释义 */
+function reviewWordObj(en) {
+    for (var i = 0; i < currentWordList.length; i++) {
+        if (currentWordList[i] && currentWordList[i].en === en) return currentWordList[i];
+    }
+    if (typeof findWordObj === 'function') {
+        var w = findWordObj(en);
+        if (w) return w;
+    }
+    var cards = (typeof getSrs === 'function') ? getSrs() : {};
+    return { en: en, cn: (cards[en] && cards[en].cn) || '', phonetic: '', example: '' };
+}
+
+/* 出题池：今天到期的优先 → 其余已入计划的 → 已背过但还没标记的 → 兜底当前词库开头 */
+function buildReviewPool(limit) {
+    limit = limit || 10;
+    var cards = (typeof getSrs === 'function') ? getSrs() : {};
+    var today = dayKey();
+    var due = [], rest = [], untouched = [];
+    Object.keys(cards).forEach(function (en) {
+        var c = cards[en] || {};
+        if (!c.due || c.due <= today) due.push(en); else rest.push(en);
+    });
+    var learnedN = Math.min(currentWordIndex, currentWordList.length);
+    for (var i = 0; i < learnedN; i++) {
+        var w = currentWordList[i];
+        if (w && w.en && !cards[w.en]) untouched.push(w.en);
+    }
+    var pick = [];
+    function pushUnique(arr) {
+        for (var i = 0; i < arr.length && pick.length < limit; i++) {
+            if (pick.indexOf(arr[i]) < 0) pick.push(arr[i]);
+        }
+    }
+    pushUnique(shuffleArr(due));
+    pushUnique(shuffleArr(rest));
+    pushUnique(shuffleArr(untouched));
+    if (!pick.length) {
+        var n = Math.min(limit, currentWordList.length);
+        for (var j = 0; j < n; j++) { if (currentWordList[j] && currentWordList[j].en) pick.push(currentWordList[j].en); }
+    }
+    return pick.map(function (en) { return reviewWordObj(en); });
+}
+
+function reviewNextDateText(en) {
+    var cards = (typeof getSrs === 'function') ? getSrs() : {};
+    var c = cards[en];
+    if (!c || !c.due) return '';
+    var p = c.due.split('-');
+    return (+p[1]) + '月' + (+p[2]) + '日';
+}
+
+/* 把一次作答/翻卡结果写回唯一的记忆系统，返回“下次复习”提示 */
+function markReviewResult(word, ok) {
+    if (!word || !word.en) return '';
+    if (typeof srsMark === 'function') srsMark(word, ok ? 'known' : 'unknown');
+    try {
+        var prog = loadData('wordProgress', {}) || {};
+        prog[word.en] = ok ? 'known' : 'unknown';
+        saveData('wordProgress', prog);
+    } catch (e) {}
+    var d = reviewNextDateText(word.en);
+    return d ? ('📅 下次复习：' + d) : '';
+}
+
 function renderWordReviewHome() {
     var box = document.getElementById('wordReviewBox');
     if (!box) return;
-    var learnedN = Math.min(currentWordIndex, currentWordList.length);
+    var s = srsPlanStats();
+    var n = s.today.length;
+    var todayChips = s.today.slice(0, 40).map(function (en) {
+        return '<span class="chip">' + en + '</span>';
+    }).join('') + (s.today.length > 40 ? '<span class="chip">…共 ' + s.today.length + ' 个</span>' : '');
+    var tomorrowChips = s.tomorrow.slice(0, 40).map(function (en) {
+        return '<span class="chip">' + en + '</span>';
+    }).join('') + (s.tomorrow.length > 40 ? '<span class="chip">…共 ' + s.tomorrow.length + ' 个</span>' : '');
+
     box.innerHTML = '<div class="q-paper">' +
         '<div class="root-session-top"><span class="q-tag">单词复习</span>' +
         '<button class="btn btn-outline btn-sm" onclick="quitWordReview()">返回单词</button></div>' +
-        '<p class="muted-sm" style="margin:6px 0 12px;">' + currentBankText() +
-        '　已背过 ' + learnedN + ' 词。先选一种方式开始，做完可以复习错题：</p>' +
+
+        '<div class="rev-plan">' +
+        '<div class="rev-plan-main"><b>' + n + '</b><span>今天待复习</span></div>' +
+        (n > 0
+            ? '<button class="btn btn-primary btn-sm" onclick="startWordReview(\'cards\')">开始今日复习 →</button>'
+            : '<span class="srs-done">✅ 今天没有到期单词</span>') +
+        '</div>' +
+
+        '<div class="rev-plan-grid">' +
+        '<div><b>' + s.tomorrow.length + '</b><span>明天</span></div>' +
+        '<div><b>' + s.in3 + '</b><span>3 天内</span></div>' +
+        '<div><b>' + s.total + '</b><span>已入计划</span></div>' +
+        '</div>' +
+
+        (n > 0 ? '<details class="rev-words"><summary>今天要复习的 ' + n + ' 个词</summary><div class="chips">' + todayChips + '</div></details>' : '') +
+        (s.tomorrow.length > 0 ? '<details class="rev-words"><summary>明天要复习的 ' + s.tomorrow.length + ' 个词</summary><div class="chips">' + tomorrowChips + '</div></details>' : '') +
+
         '<div class="rev-grid">' +
-        '<button class="rev-btn" onclick="startWordReview(\'cards\')"><b>📖 再看一遍</b><span>翻卡过一遍，不计分</span></button>' +
+        '<button class="rev-btn" onclick="startWordReview(\'cards\')"><b>📖 再看一遍</b><span>翻卡过一遍，标记熟不熟</span></button>' +
         '<button class="rev-btn" onclick="startWordReview(\'cn\')"><b>🈶 汉语选择</b><span>看英文，四选一选中文释义</span></button>' +
         '<button class="rev-btn" onclick="startWordReview(\'en\')"><b>🔤 英文选择</b><span>看中文，四选一选英文单词</span></button>' +
         '<button class="rev-btn" onclick="startWordReview(\'spell\')"><b>⌨️ 单词拼写</b><span>看中文，默写英文单词</span></button>' +
         '</div>' +
-        '<p class="ovl-tip">范围：当前词库已背过的单词，随机抽最多 10 个。</p>' +
+
+        '<p class="ovl-tip">今天到期的词优先出题。答对间隔拉长（1·3·7·14·30 天），答错明天再来；' +
+        '在背单词页点「认识 / 模糊 / 不认识」也会记进同一份计划。</p>' +
         '</div>';
 }
 
@@ -2552,15 +2812,13 @@ function wordQuizTitle(mode) {
 
 function startWordReview(mode) {
     if (!currentWordList || !currentWordList.length) { showToast('请先选择词库'); return; }
-    var end = Math.min(Math.max(currentWordIndex, 20), currentWordList.length);
-    var pool = currentWordList.slice(0, end);
-    if (pool.length < 4) pool = currentWordList.slice(0, Math.min(20, currentWordList.length));
+    var pool = buildReviewPool(mode === 'cards' ? 20 : 10);
     wordQuiz = {
         mode: mode,
-        list: shuffleArr(pool).slice(0, 10),
+        list: pool,
         i: 0, right: 0, wrong: [],
         flipped: false, answered: false, picked: null,
-        opts: null, optsFor: -1, spellOk: false
+        opts: null, optsFor: -1, spellOk: false, nextText: ''
     };
     renderWordReview();
 }
@@ -2634,7 +2892,8 @@ function renderWordReview() {
                 }
                 return '<div class="q-opt ' + cls + '" onclick="' + (z.answered ? '' : 'answerWordQuiz(' + idx + ')') + '">' + o + '</div>';
             }).join('') + '</div>' +
-            (z.answered ? '<div class="q-analysis"><strong>' + (z.picked === (z.mode === 'cn' ? q.cn : q.en) ? '✔ 答对了' : '✘ 正确答案：' + (z.mode === 'cn' ? q.cn : q.en)) + '</strong></div>' +
+            (z.answered ? '<div class="q-analysis"><strong>' + (z.picked === (z.mode === 'cn' ? q.cn : q.en) ? '✔ 答对了' : '✘ 正确答案：' + (z.mode === 'cn' ? q.cn : q.en)) + '</strong>' +
+                (z.nextText ? '<div class="muted-sm" style="margin-top:4px;">' + z.nextText + '</div>' : '') + '</div>' +
                 '<div class="wq-acts"><button class="btn btn-primary" onclick="nextWordQuiz()">' + (z.i === z.list.length - 1 ? '看结果' : '下一题 →') + '</button></div>' : '') +
             '</div>';
         return;
@@ -2648,7 +2907,8 @@ function renderWordReview() {
         'placeholder="在这里输入" value="' + (z.answered ? (z.picked || '') : '') + '" ' +
         (z.answered ? 'disabled' : 'onkeydown="if(event.key===\'Enter\')checkWordSpell()"') + '>' +
         (z.answered
-            ? '<div class="q-analysis"><strong>' + (z.spellOk ? '✔ 拼写正确' : '✘ 正确拼写：' + q.en) + '</strong></div>' +
+            ? '<div class="q-analysis"><strong>' + (z.spellOk ? '✔ 拼写正确' : '✘ 正确拼写：' + q.en) + '</strong>' +
+              (z.nextText ? '<div class="muted-sm" style="margin-top:4px;">' + z.nextText + '</div>' : '') + '</div>' +
               '<div class="wq-acts"><button class="btn btn-primary" onclick="nextWordQuiz()">' + (z.i === z.list.length - 1 ? '看结果' : '下一题 →') + '</button></div>'
             : '<div class="wq-acts"><button class="btn btn-primary" onclick="checkWordSpell()">提交</button></div>') +
         '</div>';
@@ -2663,9 +2923,11 @@ function flipWordCard() {
 function cardReview(known) {
     if (!wordQuiz || wordQuiz.mode !== 'cards') return;
     var q = wordQuiz.list[wordQuiz.i];
+    var tip = markReviewResult(q, !!known);
     if (known) wordQuiz.right++; else wordQuiz.wrong.push(q);
     wordQuiz.i++;
     wordQuiz.flipped = false;
+    if (tip) showToast(tip);
     renderWordReview();
 }
 
@@ -2675,8 +2937,10 @@ function answerWordQuiz(idx) {
     var correctVal = wordQuiz.mode === 'cn' ? q.cn : q.en;
     wordQuiz.answered = true;
     wordQuiz.picked = wordQuiz.opts[idx];
-    if (wordQuiz.picked === correctVal) wordQuiz.right++;
+    var ok = wordQuiz.picked === correctVal;
+    if (ok) wordQuiz.right++;
     else wordQuiz.wrong.push(q);
+    wordQuiz.nextText = markReviewResult(q, ok);
     renderWordReview();
 }
 
@@ -2690,6 +2954,7 @@ function checkWordSpell() {
     wordQuiz.spellOk = val.toLowerCase() === q.en.toLowerCase();
     if (wordQuiz.spellOk) wordQuiz.right++;
     else wordQuiz.wrong.push(q);
+    wordQuiz.nextText = markReviewResult(q, wordQuiz.spellOk);
     renderWordReview();
 }
 
@@ -2701,6 +2966,7 @@ function nextWordQuiz() {
     wordQuiz.opts = null;
     wordQuiz.optsFor = -1;
     wordQuiz.spellOk = false;
+    wordQuiz.nextText = '';
     renderWordReview();
 }
 

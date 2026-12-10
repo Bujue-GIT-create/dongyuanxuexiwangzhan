@@ -770,6 +770,7 @@ function stopPaperSpeak() {
     paperSpeakTimers.forEach(t => clearTimeout(t));
     paperSpeakTimers = [];
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    if (typeof stopListeningPlay === 'function') stopListeningPlay();
 }
 
 function speakSequence(items, rate) {
@@ -809,6 +810,30 @@ function paperReadAloud(elId) {
 function paperPlayGroup(gi, withQuestions) {
     const L = paperState.paper.listening;
     const g = L.groups[gi];
+    const rate = 0.95;
+    const idx = (typeof listeningIndexForPaper === 'function')
+        ? listeningIndexForPaper(paperState.paper, gi) : -1;
+
+    // 有内置音频就直接播音频：不依赖浏览器语音，点下即响
+    const readQuestions = () => {
+        if (!withQuestions) { showToast('播放中：' + g.title); return; }
+        const items = [];
+        for (let n = g.from; n <= g.to; n++) {
+            const q = L.questions[String(n)];
+            if (q && q.stem && !q.zhStem && !q.ocrMissing) {
+                items.push({ text: 'Question ' + n + '. ' + q.stem, pauseAfter: 14 });
+            } else {
+                items.push({ text: 'Question ' + n + '.', pauseAfter: 14 });
+            }
+        }
+        speakSequence(items, rate);
+        showToast('开始播放：' + g.title + '（播放中请作答）');
+    };
+    if (idx >= 0 && typeof playBuiltinListening === 'function') {
+        if (playBuiltinListening(idx, rate, readQuestions, readQuestions)) return;
+    }
+
+    // 没有内置音频时退回浏览器朗读
     if (withQuestions) {
         const items = [{ text: g.script, pauseAfter: 2 }];
         for (let n = g.from; n <= g.to; n++) {

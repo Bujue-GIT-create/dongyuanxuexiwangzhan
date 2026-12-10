@@ -215,7 +215,7 @@ function openRootWordDetail(word) {
     html += '</div>';
 
     html += '<div class="rwd-actions">' +
-        '<button class="btn btn-primary btn-sm" onclick="speakEnglish(\'' + word + '\')">🔊 朗读这个词</button>' +
+        '<button class="btn btn-primary btn-sm" onclick="speakWord(\'' + word + '\')">🔊 朗读这个词</button>' +
         '</div></div></div>';
 
     closeRootWordDetail();

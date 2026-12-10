@@ -150,7 +150,22 @@ function findWordObj(en) {
     return null;
 }
 
+/* 唯一复习入口：打开背单词页的复习面板，由它按记忆计划安排今日复习。
+   不再临时替换 currentWordList，避免把词库进度和复习范围搅在一起。 */
 function startSrsReview() {
+    if (typeof openWordReview === 'function') {
+        var page = document.getElementById('page-words');
+        if (typeof showPage === 'function' && (!page || !page.classList.contains('active'))) showPage('words');
+        if (typeof switchWordMode === 'function') switchWordMode('flash');
+        openWordReview();
+        var s = (typeof srsPlanStats === 'function') ? srsPlanStats() : { today: [] };
+        if (s.today && s.today.length) {
+            if (typeof startWordReview === 'function') startWordReview('cards');
+        } else {
+            if (typeof showToast === 'function') showToast('今天没有到期的单词，可以在下面自由练习');
+        }
+        return;
+    }
     var due = dueWordCards();
     if (!due.length) { if (typeof showToast === 'function') showToast('今天没有待复习的单词'); return; }
     var list = [];
@@ -162,7 +177,6 @@ function startSrsReview() {
     currentWordIndex = 0;
     if (typeof showWord === 'function') showWord();
     markDailyStep('review');
-    if (typeof showToast === 'function') showToast('开始复习 ' + list.length + ' 个单词');
 }
 
 /* ---------- 错题本 + 四类归因 ---------- */
