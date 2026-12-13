@@ -1830,6 +1830,40 @@ document.addEventListener('keydown', function(e){
   <button id="tabStar" class="on">星图</button>
   <button id="tab3d">经络 3D</button>
 </div>
+<script>
+/* m3d-click-v2: 大脚本(three/skin/layers 共15MB)下载执行期间，正式 click 监听还没绑定，
+   手机慢网下点「经络 3D」会毫无反应。这里在按钮渲染后立刻用 document 事件委托接管，
+   点击立即切视图+给载入反馈并记下意图；正式脚本就绪后再补执行真正的 3D 初始化。 */
+(function(){
+  window.__m3dTabWanted=null; // '3d' | 'star' | null
+  function want(tab){
+    window.__m3dTabWanted=tab;
+    var h=document.querySelector('.hero'), m=document.getElementById('meridian3d');
+    var b3=document.getElementById('tab3d'), bS=document.getElementById('tabStar');
+    var ld=document.getElementById('loading3d');
+    if(tab==='3d'){
+      if(b3)b3.classList.add('on'); if(bS)bS.classList.remove('on');
+      if(h)h.style.display='none'; if(m)m.style.display='';
+      if(ld){ld.style.display='flex'; if(!ld.textContent.trim()||ld.textContent.indexOf('载入')<0)ld.textContent='正在载入 3D 资源…';}
+    }else if(tab==='star'){
+      if(bS)bS.classList.add('on'); if(b3)b3.classList.remove('on');
+      if(h)h.style.display=''; if(m)m.style.display='none';
+      if(ld)ld.style.display='none';
+    }
+  }
+  document.addEventListener('click',function(e){
+    var t=e.target;
+    if(!t||!t.id)return;
+    if(t.id==='tab3d'){ want('3d'); }
+    else if(t.id==='tabStar'){ want('star'); }
+  },true); // 捕获阶段，确保先于可能已绑定的正式 handler
+  window.__m3dApplyWanted=function(){
+    var w=window.__m3dTabWanted; window.__m3dTabWanted=null;
+    if(w==='3d' && typeof window.__m3dShow3d==='function') window.__m3dShow3d();
+    else if(w==='star' && typeof window.__m3dShowStar==='function') window.__m3dShowStar();
+  };
+})();
+</script>
 <script type="text/plain" id="threeSrc"></script>
 <script type="text/plain" id="skinSrc"></script>
 <script type="text/plain" id="layersMeta">
@@ -1931,6 +1965,9 @@ document.addEventListener('keydown', function(e){
   var bS=document.getElementById('tabStar'), b3=document.getElementById('tab3d');
   if(bS) bS.addEventListener('click', showStar);
   if(b3) b3.addEventListener('click', show3d);
+  // m3d-click-v2: 暴露给早期脚本，加载期间攒下的点击意图在这里补执行
+  window.__m3dShow3d=show3d; window.__m3dShowStar=showStar;
+  if(typeof window.__m3dApplyWanted==='function') window.__m3dApplyWanted();
   // 标签页切走再回来时，主站的 visibilitychange 会重启星图循环；此处再压住
   document.addEventListener('visibilitychange',function(){
     if(visible3d && !document.hidden) pauseStar();
