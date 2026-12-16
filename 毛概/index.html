@@ -1068,7 +1068,7 @@ function buildQ(q){
     '<div class="qhead"><span class="'+tagCls+'">'+esc(q.type)+'</span><span class="chname">'+T(q.ch)+'</span><span class="num">第 '+q.num+' 题</span></div>'+
     '<div class="stem">'+T(q.stem)+'</div>'+
     '<div class="opts">'+optsHtml+'</div>'+
-    '<div class="act"><span class="tip">'+(q.type==="多选题"?"多选题：勾选完毕停止操作即自动判卷；也可点这里":"单选题：点选项即自动判卷")+'</span>'+
+    '<div class="act"><span class="tip">'+(q.type==="多选题"?"多选题：勾选完所有答案后，点「对答案」判卷":"单选题：点选项即自动判卷")+'</span>'+
       '<button class="btn sub sm act-now hidden">对答案</button>'+
       '<button class="btn gho sm act-retry hidden">重做</button></div>'+
     '<div class="feedback"></div>';
@@ -1117,7 +1117,7 @@ function buildQ(q){
         var i=picked.indexOf(L);
         if(i>=0){ picked.splice(i,1); o.style.borderColor=""; o.style.background=""; }
         else { picked.push(L); o.style.borderColor="var(--ac-line)"; o.style.background="var(--ac-soft)"; }
-        clearTimeout(timer); timer = setTimeout(judge, 700);
+        /* 取消自动判卷：勾选完由用户点「对答案」，避免只点了一个选项就被判错 */
       } else { picked=[L]; judge(); }
     };
   });
