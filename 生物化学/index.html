@@ -5581,7 +5581,7 @@ function rushCards(){
 }
 function rushAnsList(s){
   var parts=String(s||"").split(/\n+/).filter(function(x){return x.trim();});
-  return parts.map(function(x){return '<div class="ans-line">'+WB.esc(x)+'</div>';}).join('');
+  return parts.map(function(x){return '<div class="ans-line">'+T(x)+'</div>';}).join('');
 }
 function rushNorm(s){
   return String(s||"").replace(/[\s，,。．\.;；:：、'"'"'"“”‘’（）()]/g,"").toLowerCase();
