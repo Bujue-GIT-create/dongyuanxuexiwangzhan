@@ -4646,27 +4646,6 @@ render();
       }
       w.addEventListener('scroll',onScroll,{passive:true}); onScroll();
 
-      /* 2) 滚动渐显 —— 语义化入场由各站 CSS 定义；不支持则完全不介入 */
-      if(!reduce && typeof w.IntersectionObserver==='function'){
-        var sel='.card,.term-card,.course,.banner,.chap,.wcard,.mcard,.pcard,.hero,.result';
-        var els=[].slice.call(d.querySelectorAll(sel));
-        if(els.length){
-          els.forEach(function(el){ el.classList.add('opt-reveal'); });
-          html.classList.add('opt-motion');
-          var show=function(el){ el.classList.add('opt-in'); };
-          /* 首屏立即显示，避免闪白 */
-          els.forEach(function(el){
-            try{ if(el.getBoundingClientRect().top < w.innerHeight*0.95) show(el); }catch(e){ show(el); }
-          });
-          var io=new w.IntersectionObserver(function(es){
-            es.forEach(function(e){ if(e.isIntersecting){ show(e.target); io.unobserve(e.target); } });
-          },{threshold:.08,rootMargin:'0px 0px -30px 0px'});
-          els.forEach(function(el){ if(!el.classList.contains('opt-in')) io.observe(el); });
-          /* 兜底：2.5s 后无论如何全部显示，杜绝内容被永久隐藏 */
-          w.setTimeout(function(){ els.forEach(show); },2500);
-        }
-      }
-
       /* 3) 鼠标柔光 —— 仅精细指针，且尊重 reduced-motion */
       if(!reduce && w.matchMedia('(hover:hover) and (pointer:fine)').matches){
         var glow=d.createElement('div'); glow.className='opt-glow'; d.body.appendChild(glow);
@@ -5648,7 +5627,7 @@ function renderRush(){
   h.push('<span class="mini">已判 '+done+' / '+qs.length+'　答对 '+right+'　正确率 '+(done?Math.round(right/done*100)+"%":"—")+'　已背 '+Object.keys(ST.cards).length+' / '+cs.length+'</span></div>');
   h.push('<div class="rush-prog"><i style="display:block;height:6px;border-radius:6px;background:var(--ac,#2f8f7d);width:'+(qs.length?Math.round(done/qs.length*100):0)+'%"></i></div></div>');
 
-  if(ty!=="card"){
+  if(ty===""||ty==="q"){
     var shown=qs.filter(function(x){ return !ch||x.ch===ch; });
     if(shown.length){
       var cg=shown.filter(function(x){return x.type==="单选题";}), bg=shown.filter(function(x){return x.type==="填空题";});
