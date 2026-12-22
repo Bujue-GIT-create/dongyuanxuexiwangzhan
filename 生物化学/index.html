@@ -5525,7 +5525,6 @@ html[data-theme="dark"] .q-item button.btn.opt:not(.ok):not(.no){background:var(
 .qhead{display:flex;gap:8px;align-items:center;margin-bottom:9px;font-size:12px;color:var(--mu);flex-wrap:wrap}
 .tag.card-t{background:var(--am-soft);color:#a8722c}
 .qhead .low-pri{background:#f3f0e8;color:#9a8355;border-color:#d9cfb5;font-size:11px}
-.qhead .hi-pri,.q-item .hi-pri{background:#fde9d9;color:#b4530a;border-color:#f0c8a4;font-size:11px}
 .chname{font-weight:600;color:var(--tx2)}
 .num{margin-left:auto}
 .stem{font-size:15px;margin-bottom:11px;line-height:1.75}
@@ -5558,33 +5557,35 @@ function rushState(){
   return o;
 }
 function rushQuestions(){
+  if(window.__rushQCache) return window.__rushQCache;
   var out=[];
   RUSH_BANK.choices.forEach(function(x,i){
     out.push({id:"c"+i, type:"单选题", ch:"选择题", q:x.q+(/[？?。]$/.test(x.q)?"":"？"),
-      opts:x.opts, ans:x.ans, why:x.why||x.ans, hi:x.hi||0});
+      opts:x.opts, ans:x.ans, why:x.why||x.ans});
   });
   RUSH_BANK.blanks.forEach(function(x,i){
-    out.push({id:"b"+i, type:"填空题", ch:"填空题", q:x.q, ans:x.ans, why:"填："+x.ans, hi:x.hi||0});
+    out.push({id:"b"+i, type:"填空题", ch:"填空题", q:x.q, ans:x.ans, why:"填："+x.ans});
   });
-  /* hi-prio-v1: 优先级高的题置顶（稳定，不改 id） */
-  var hi=[], lo=[];
-  out.forEach(function(q){ (q.hi?hi:lo).push(q); });
-  return hi.concat(lo);
+  /* shuffle-v1: 每次打开页面随机打乱题序，同页缓存（答题重渲染不跳序），不改 id，进度不丢 */
+  for(var k=out.length-1;k>0;k--){ var j=Math.floor(Math.random()*(k+1)); var t=out[k]; out[k]=out[j]; out[j]=t; }
+  window.__rushQCache=out;
+  return out;
 }
 function rushCards(){
+  if(window.__rushCCache) return window.__rushCCache;
   var out=[];
-  RUSH_BANK.terms.forEach(function(t,i){ out.push({id:"rt"+i, ch:"名词解释", kind:"名词解释", q:t.n, a:t.a, low:t.low||0, hi:t.hi||0}); });
+  RUSH_BANK.terms.forEach(function(t,i){ out.push({id:"rt"+i, ch:"名词解释", kind:"名词解释", q:t.n, a:t.a, low:t.low||0}); });
   /* 论述题：比较/试述/阐述/以…为例 这类需要展开论述的题，单独成类；题库可用 kind 显式指定 */
   var essayRe=/^(比较|试述|阐述|以.*为例|.*的不同点)|比较.*差异|试述|阐述/;
   RUSH_BANK.qas.forEach(function(x,i){
     var kind=x.kind||(essayRe.test(x.q)?"论述题":"简答题");
-    out.push({id:"rs"+i, ch:kind, kind:kind, q:x.q, a:x.a, low:x.low||0, hi:x.hi||0});
+    out.push({id:"rs"+i, ch:kind, kind:kind, q:x.q, a:x.a, low:x.low||0});
   });
-  RUSH_BANK.notes.forEach(function(x,i){ out.push({id:"rn"+i, ch:"速记知识卡", kind:"速记知识卡", q:x.q, a:x.a, hi:x.hi||0}); });
-  /* hi-prio-v1: 优先级高的卡片置顶（稳定，不改 id） */
-  var hi=[], lo=[];
-  out.forEach(function(c){ (c.hi?hi:lo).push(c); });
-  return hi.concat(lo);
+  RUSH_BANK.notes.forEach(function(x,i){ out.push({id:"rn"+i, ch:"速记知识卡", kind:"速记知识卡", q:x.q, a:x.a}); });
+  /* shuffle-v1: 每次打开页面随机打乱卡序，同页缓存，不改 id */
+  for(var k=out.length-1;k>0;k--){ var j=Math.floor(Math.random()*(k+1)); var t=out[k]; out[k]=out[j]; out[j]=t; }
+  window.__rushCCache=out;
+  return out;
 }
 function rushAnsList(s){
   var parts=String(s||"").split(/\n+/).filter(function(x){return x.trim();});
@@ -5625,7 +5626,7 @@ function renderRush(){
   var ty=(document.getElementById("rushTy")||{}).value||"";
   var h=[];
   h.push('<div class="card"><h2>期末冲刺刷 · 完整题库</h2>');
-  h.push('<div class="muted">本站期末题库集中练习：选择题 '+RUSH_BANK.choices.length+' 道、填空题 '+RUSH_BANK.blanks.length+' 道、名词解释 '+RUSH_BANK.terms.length+' 张、简答 '+cs.filter(function(x){return x.kind==="简答题";}).length+' 张、论述 '+cs.filter(function(x){return x.kind==="论述题";}).length+' 张、速记知识卡 '+RUSH_BANK.notes.length+' 张。选择题点选即自动判、填空题输入后核对，卡片点卡面翻面；标「优先级高」的是本次重点《生化(6)》中的题，排在各题型最前；标「背诵优先级低」的是本站题库自有、复习资料未收录的题，可后置背诵；错题自动进「④ 隔天复」，进度只存本机。</div>');
+  h.push('<div class="muted">本站期末题库集中练习：选择题 '+RUSH_BANK.choices.length+' 道、填空题 '+RUSH_BANK.blanks.length+' 道、名词解释 '+RUSH_BANK.terms.length+' 张、简答 '+cs.filter(function(x){return x.kind==="简答题";}).length+' 张、论述 '+cs.filter(function(x){return x.kind==="论述题";}).length+' 张、速记知识卡 '+RUSH_BANK.notes.length+' 张。选择题点选即自动判、填空题输入后核对，卡片点卡面翻面；题目与卡片顺序每次打开页面随机打乱；标「背诵优先级低」的是本站题库自有、复习资料未收录的题，可后置背诵；错题自动进「④ 隔天复」，进度只存本机。</div>');
   h.push('<div class="row" style="margin-top:12px">');
   h.push('<select id="rushCh"><option value="">全部范围</option>'+['选择题','填空题','名词解释','简答题','论述题','速记知识卡'].map(function(x){return '<option value="'+x+'"'+(ch===x?' selected':'')+'>'+x+'</option>';}).join('')+'</select>');
   h.push('<select id="rushTy"><option value="">全部题型</option><option value="q"'+(ty==='q'?' selected':'')+'>客观题</option><option value="名词解释"'+(ty==='名词解释'?' selected':'')+'>名词解释</option><option value="简答题"'+(ty==='简答题'?' selected':'')+'>简答题</option><option value="论述题"'+(ty==='论述题'?' selected':'')+'>论述题</option><option value="速记知识卡"'+(ty==='速记知识卡'?' selected':'')+'>速记知识卡</option></select>');
@@ -5642,7 +5643,7 @@ function renderRush(){
         h.push('<div class="section-title">选择题（'+cg.length+'）</div>');
         cg.forEach(function(q){
           var judged=Object.prototype.hasOwnProperty.call(ST.sub,q.id), ok=ST.sub[q.id];
-          h.push('<div class="q-item"><div class="row"><span class="tag kc">'+q.ch+'</span><span class="chip">'+q.type+'</span>'+(q.hi?'<span class="chip hi-pri">优先级高</span>':'')+(judged?'<span class="chip">'+(ok?'✓ 正确':'✗ 已错')+'</span>':'')+'</div>');
+          h.push('<div class="q-item"><div class="row"><span class="tag kc">'+q.ch+'</span><span class="chip">'+q.type+'</span>'+(judged?'<span class="chip">'+(ok?'✓ 正确':'✗ 已错')+'</span>':'')+'</div>');
           h.push('<div style="margin-top:6px">'+T(q.q)+'</div>');
           h.push('<div class="row" style="margin-top:8px;display:block">');
           q.opts.forEach(function(o){
@@ -5659,7 +5660,7 @@ function renderRush(){
         h.push('<div class="section-title">填空题（'+bg.length+'）</div>');
         bg.forEach(function(q){
           var judged=Object.prototype.hasOwnProperty.call(ST.sub,q.id), ok=ST.sub[q.id];
-          h.push('<div class="q-item"><div class="row"><span class="tag kc">'+q.ch+'</span><span class="chip">'+q.type+'</span>'+(q.hi?'<span class="chip hi-pri">优先级高</span>':'')+(judged?'<span class="chip">'+(ok?'✓ 正确':'✗ 已错')+'</span>':'')+'</div>');
+          h.push('<div class="q-item"><div class="row"><span class="tag kc">'+q.ch+'</span><span class="chip">'+q.type+'</span>'+(judged?'<span class="chip">'+(ok?'✓ 正确':'✗ 已错')+'</span>':'')+'</div>');
           h.push('<div style="margin-top:6px">'+T(q.q)+'</div>');
           h.push('<div class="row" style="margin-top:8px"><input type="text" id="in_'+q.id+'" placeholder="填入答案，多空用、分隔" value="'+WB.esc(ST.sel[q.id]||"")+'"'+(judged?' disabled':'')+'><button class="btn sub sm" onclick="rushBlank(\''+q.id+'\')"'+(judged?' disabled':'')+'>核对</button><button class="btn gho sm" onclick="rushShowBlank(\''+q.id+'\')">看答案</button></div>');
           if(judged) h.push('<div class="why wb-ans"><b>答案：</b>'+T(q.ans)+'</div>');
@@ -5678,7 +5679,7 @@ function renderRush(){
         if(!grp.length) return;
         h.push('<div class="section-title">'+kind+'（'+grp.length+'）</div>');
         grp.forEach(function(c,i){
-        var head='<div class="qhead"><span class="tag card-t">'+T(c.kind)+'</span><span class="chname">'+T(c.ch)+'</span>'+(c.hi?'<span class="chip hi-pri">优先级高</span>':'')+(c.low?'<span class="chip low-pri">背诵优先级低</span>':'')+'<span class="num">第 '+(i+1)+' 张</span></div>';
+        var head='<div class="qhead"><span class="tag card-t">'+T(c.kind)+'</span><span class="chname">'+T(c.ch)+'</span>'+(c.low?'<span class="chip low-pri">背诵优先级低</span>':'')+'<span class="num">第 '+(i+1)+' 张</span></div>';
         h.push('<div class="bkcard bkflip" data-card="'+c.id+'"><div class="bk-in">');
         h.push('<div class="bk-face bk-front">'+head+'<div class="stem">'+T(c.q)+'</div></div>');
         h.push('<div class="bk-face bk-back">'+head+'<div class="bk-ans">'+rushAnsList(c.a)+'</div><div class="act"><button type="button" class="btn gho sm bk-known">记住了</button><button type="button" class="btn gho sm bk-unknown">没记住</button><button type="button" class="bk-turn">↩ 返回题目</button></div></div>');
